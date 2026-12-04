@@ -12,6 +12,10 @@ Nothing is computed locally. Every call reaches `https://api.astromansion.com`,
 which owns the ephemeris, your plan, your quota and your rate limit. The
 package never opens a feature the server did not grant.
 
+The server runs AstroMansion's own engine and uses no Swiss Ephemeris, so no
+AGPL terms reach your code. This package is MIT licensed, and you may use the
+results in your own product within your plan.
+
 It is the JavaScript twin of the
 [Python SDK](https://github.com/mustafayavuzak/astromansion-python): the same
 methods under the same names, written in camelCase, the same arguments, the
