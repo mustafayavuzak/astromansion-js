@@ -801,6 +801,7 @@ function untypedSchema(at: string): SchemaNode {
     ref: undefined,
     properties: undefined,
     additionalProperties: undefined,
+    propertyNames: undefined,
     items: undefined,
     prefixItems: undefined,
     anyOf: undefined,

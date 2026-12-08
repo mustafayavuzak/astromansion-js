@@ -29,6 +29,7 @@ const READER_CONFIG = Object.freeze({
     "properties",
     "required",
     "additionalProperties",
+    "propertyNames",
     "items",
     "prefixItems",
     "anyOf",
@@ -168,6 +169,8 @@ export interface SchemaNode {
   readonly properties: readonly SchemaProperty[] | undefined;
   /** What other members an object allows: a schema, a yes or a no, or undefined when unsaid. */
   readonly additionalProperties: boolean | SchemaNode | undefined;
+  /** The schema every member's name matches, such as a closed set of names, or undefined when unsaid. */
+  readonly propertyNames: SchemaNode | undefined;
   /** The schema of an array's items, or undefined when unsaid. */
   readonly items: SchemaNode | undefined;
   /** The schemas of a fixed-length array's items in their order, or undefined when the node is not one. */
@@ -499,6 +502,7 @@ function readSchema(value: unknown, at: string): SchemaNode {
   const items = schema["items"];
   const anyOf = schema["anyOf"];
   const enumValues = schema["enum"];
+  const propertyNames = schema["propertyNames"];
   return {
     at,
     type: schemaTypeAt(schema["type"], `${at}/type`),
@@ -508,6 +512,10 @@ function readSchema(value: unknown, at: string): SchemaNode {
       schema["additionalProperties"],
       `${at}/additionalProperties`,
     ),
+    propertyNames:
+      propertyNames === undefined
+        ? undefined
+        : readSchema(propertyNames, `${at}/propertyNames`),
     items: items === undefined ? undefined : readSchema(items, `${at}/items`),
     prefixItems: readPrefixItems(schema, at),
     anyOf:

@@ -31,13 +31,14 @@ import {
 import { API_ENVIRONMENT } from "../src/models/constants/api.ts";
 import { ENDPOINTS } from "../src/models/constants/endpoints.ts";
 import { ValidationError } from "../src/models/errors/api.ts";
+import type { ChartRenderRequest } from "../src/models/schemas/api.ts";
 import { reset, setApiKey } from "../src/shortcuts.ts";
 import { FakeFetch, type ScriptedAnswer } from "./fakes/fetch.ts";
 
 const KEY = "am_test_key_0123456789";
 const BIRTH = Object.freeze({ date: "2000-01-01", lat: 51.4779, lon: 0 });
-/** A chart renderer's complete body, including its image type and custom style. */
-const CHART_REQUEST = Object.freeze({
+/** A chart renderer's complete body, including its image type and custom style, typed as the method reads it. */
+const CHART_REQUEST: ChartRenderRequest = {
   type: "natal",
   format: "png",
   birth: BIRTH,
@@ -49,7 +50,7 @@ const CHART_REQUEST = Object.freeze({
       show: { watermark: false, canvas_background: false },
     },
   },
-});
+};
 const BLOB = new TextEncoder().encode(
   "%PDF-1.4 or <svg/> or PNG, the client does not care",
 );

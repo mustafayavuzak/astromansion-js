@@ -415,14 +415,17 @@ class TypeWriter {
    * @param schema - The object's schema.
    * @param context - Whom the shape is written for.
    * @param indent - The indentation of the line the type starts on.
-   * @returns A Readonly type literal of its members, a Readonly record of its values, or JsonObject.
+   * @returns A Readonly type literal of its members, a Readonly record of its values, or JsonObject. A record whose names match a schema, such as a closed set, is a Partial record keyed by that schema's type, since any of its names may be left out.
    * @throws {@link GeneratorError} when the schema lists members and a schema for its other members together.
    */
   #object(schema: SchemaNode, context: Context, indent: string): string {
     const others = schema.additionalProperties;
     if (schema.properties === undefined) {
       if (typeof others === "object") {
-        return `Readonly<Record<string, ${this.#expression(others, context, indent)}>>`;
+        const values = this.#expression(others, context, indent);
+        return schema.propertyNames === undefined
+          ? `Readonly<Record<string, ${values}>>`
+          : `Readonly<Partial<Record<${this.#expression(schema.propertyNames, context, indent)}, ${values}>>>`;
       }
       return others === false
         ? "Readonly<Record<string, never>>"

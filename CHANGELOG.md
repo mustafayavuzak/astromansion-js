@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.1.0-alpha.12
+
+- `renderChart`, `renderSvg` and `renderPng` type their `options`, which
+  were any JSON object. `ChartRenderOptions`, `SvgOptions` and `PngOptions`
+  name every option, and `style` is `ChartStyle`: each colour, ring, size,
+  line and drawn part the Chart Designer sets, such as
+  `style.colors.axis_lines`, with what it draws in the editor's hint. The
+  API's schema publishes them, and the generator writes them from it.
+  `RenderSvgRequest` and `RenderPngRequest` are the two methods' bodies.
+
+- An options object built before the call now has to keep its words as
+  the types name them. One declared as `const options = { theme: "dark" }`
+  holds a `string` where `Theme` is asked. Declare it with its type, as
+  `const options: ChartRenderOptions = { theme: "dark" }`, or with
+  `as const`.
+
+- The generator reads `propertyNames`, which limits an object's member
+  names, and writes such an object as a `Partial` record keyed by the
+  names' type, as `lines.aspects` is keyed by `Aspect`.
+
+- `AspectRow` carries `approximate`, which marks an aspect of the Moon on
+  a birth day sent without a time.
+
 ## 0.1.0-alpha.11
 
 - A technique's answer carries notes beside its result. `defaults` names

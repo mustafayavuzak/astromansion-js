@@ -69,7 +69,9 @@ import type {
   PlanetarySystemRequest,
   PlanetarySystemResponse,
   QueryRequest,
+  RenderPngRequest,
   RenderRequest,
+  RenderSvgRequest,
   ReportExportRequest,
   RetrogradesQuery,
   RetrogradesResponse,
@@ -1888,6 +1890,9 @@ export abstract class EndpointMethods {
    * logo, or a wordmark below the zodiac on a rising-sign chart.
    * `options.style.show.canvas_background` defaults to true. Set it to false
    * to keep the wheel painted and its surroundings transparent in SVG or PNG.
+   * Every setting of `options.style`, each colour, ring, size, line and
+   * drawn part, is listed and described in the `ChartStyle` schema. The
+   * Chart Designer's copied API request writes a design in it.
    *
    * `saturn_return` reads `options.cycle` from 1 through 3, defaulting to
    * the first return. `options.custom_bodies` accepts up to eight Keplerian
@@ -1934,7 +1939,9 @@ export abstract class EndpointMethods {
    * `options.style.show.watermark` controls faint branding: the centre
    * logo, or a wordmark below the zodiac on a rising-sign chart.
    * `options.style.show.canvas_background` defaults to true. Set it to false
-   * for transparent pixels outside the painted wheel.
+   * for transparent pixels outside the painted wheel. Every setting of
+   * `options.style`, each colour, ring, size, line and drawn part, is
+   * listed and described in the `ChartStyle` schema.
    *
    * @param fields - The birth fields, flat: date, time, lat, lon, timezone, and houses. options and signal may stand beside them. output, the path to write the document to, is allowed among them.
    * @param keywords - The method's other arguments, when they come apart from the birth fields.
@@ -1943,8 +1950,8 @@ export abstract class EndpointMethods {
    * @throws {@link AstroMansionError} or the subclass that names the cause, as {@link AstroMansion.request} describes. The code unexpected_answer means the answer did not have its published shape.
    */
   async renderPng(
-    fields: ChartFields<RenderRequest["options"]> & DocumentKeywords,
-    keywords?: ChartKeywords<RenderRequest["options"]> & DocumentKeywords,
+    fields: ChartFields<RenderPngRequest["options"]> & DocumentKeywords,
+    keywords?: ChartKeywords<RenderPngRequest["options"]> & DocumentKeywords,
   ): Promise<Uint8Array | string> {
     const call = RequestBodies.chart("renderPng", fields, keywords, true);
     const writer = documentWriter(call.output);
@@ -1968,7 +1975,9 @@ export abstract class EndpointMethods {
    * `options.style.show.watermark` controls the faint centre logo.
    * `options.style.show.canvas_background` controls the rectangular ground
    * outside the wheel. Both default to true. Set the latter to false to keep
-   * the wheel painted and its surroundings transparent.
+   * the wheel painted and its surroundings transparent. Every setting of
+   * `options.style`, each colour, ring, size, line and drawn part, is
+   * listed and described in the `ChartStyle` schema.
    *
    * @param fields - The birth fields, flat: date, time, lat, lon, timezone, and houses. options and signal may stand beside them. output, the path to write the document to, is allowed among them.
    * @param keywords - The method's other arguments, when they come apart from the birth fields.
@@ -1977,8 +1986,8 @@ export abstract class EndpointMethods {
    * @throws {@link AstroMansionError} or the subclass that names the cause, as {@link AstroMansion.request} describes. The code unexpected_answer means the answer did not have its published shape.
    */
   async renderSvg(
-    fields: ChartFields<RenderRequest["options"]> & DocumentKeywords,
-    keywords?: ChartKeywords<RenderRequest["options"]> & DocumentKeywords,
+    fields: ChartFields<RenderSvgRequest["options"]> & DocumentKeywords,
+    keywords?: ChartKeywords<RenderSvgRequest["options"]> & DocumentKeywords,
   ): Promise<Uint8Array | string> {
     const call = RequestBodies.chart("renderSvg", fields, keywords, true);
     const writer = documentWriter(call.output);

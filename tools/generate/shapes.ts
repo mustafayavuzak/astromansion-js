@@ -134,13 +134,14 @@ export class ShapeCatalog {
  * List the schemas directly inside a schema.
  *
  * @param schema - The schema.
- * @returns Its members' schemas, its other members' schema, its items' schemas, and its union's members.
+ * @returns Its members' schemas, its other members' schema, the schema its members' names match, its items' schemas, and its union's members.
  */
 export function childrenOf(schema: SchemaNode): readonly SchemaNode[] {
   const others = schema.additionalProperties;
   return [
     ...(schema.properties ?? []).map((property) => property.schema),
     ...(typeof others === "object" ? [others] : []),
+    ...(schema.propertyNames === undefined ? [] : [schema.propertyNames]),
     ...(schema.items === undefined ? [] : [schema.items]),
     ...(schema.prefixItems ?? []),
     ...(schema.anyOf ?? []),
@@ -159,6 +160,7 @@ export function isAnyJson(schema: SchemaNode): boolean {
     schema.ref === undefined &&
     schema.properties === undefined &&
     schema.additionalProperties === undefined &&
+    schema.propertyNames === undefined &&
     schema.items === undefined &&
     schema.prefixItems === undefined &&
     schema.anyOf === undefined &&

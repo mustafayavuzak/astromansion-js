@@ -2792,13 +2792,13 @@
           "output"
         ],
         "summary": "Chart wheel SVG with optional interactive HTML",
-        "description": "Render a chart wheel as SVG or interactive HTML.\n\n``options.style.show.watermark`` controls the faint centre logo.\n``options.style.show.canvas_background`` controls the rectangular ground\noutside the wheel. Both default to true. Set the latter to false to keep\nthe wheel painted and its surroundings transparent.",
+        "description": "Render a chart wheel as SVG or interactive HTML.\n\n``options.style.show.watermark`` controls the faint centre logo.\n``options.style.show.canvas_background`` controls the rectangular ground\noutside the wheel. Both default to true. Set the latter to false to keep\nthe wheel painted and its surroundings transparent. Every setting of\n``options.style``, each colour, ring, size, line and drawn part, is\nlisted and described in the ``ChartStyle`` schema.",
         "operationId": "render_svg",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RenderRequest"
+                "$ref": "#/components/schemas/RenderSvgRequest"
               }
             }
           },
@@ -2831,13 +2831,13 @@
           "output"
         ],
         "summary": "Chart wheel PNG image",
-        "description": "Render a chart wheel as PNG.\n\nThe wheel carries no heading, and its bodies keep their published\nEnglish names. ``/v1/render/chart`` draws the same wheel with a heading\nand the bodies' names in ``options.lang``.\n\n``options.style.show.watermark`` controls faint branding: the centre\nlogo, or a wordmark below the zodiac on a rising-sign chart.\n``options.style.show.canvas_background`` defaults to true. Set it to false\nfor transparent pixels outside the painted wheel.",
+        "description": "Render a chart wheel as PNG.\n\nThe wheel carries no heading, and its bodies keep their published\nEnglish names. ``/v1/render/chart`` draws the same wheel with a heading\nand the bodies' names in ``options.lang``.\n\n``options.style.show.watermark`` controls faint branding: the centre\nlogo, or a wordmark below the zodiac on a rising-sign chart.\n``options.style.show.canvas_background`` defaults to true. Set it to false\nfor transparent pixels outside the painted wheel. Every setting of\n``options.style``, each colour, ring, size, line and drawn part, is\nlisted and described in the ``ChartStyle`` schema.",
         "operationId": "render_png",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RenderRequest"
+                "$ref": "#/components/schemas/RenderPngRequest"
               }
             }
           },
@@ -2984,7 +2984,7 @@
           "output"
         ],
         "summary": "Any kind of chart as a styled wheel: natal, rising sign, transits, synastry, and more",
-        "description": "Draw a chart of any kind as one wheel, in a style, as SVG or PNG.\n\n``type`` names the kind. Each is cast by the technique of its own\nendpoint, so the wheel shows what that endpoint answers. A wheel of two\ncharts draws the second on a ring of its own around the first one's\nhouses, with the chords between them. ``options`` takes the drawing's\nsettings of render/svg and render/png, ``style`` among them, and the\nmoment the kind is drawn for. An option the kind or the image does not\nread is refused.\n\nEvery heading names the drawn frame's Ascendant sign and degree.\n``options.lang`` selects ``en`` (the default) or ``tr`` for the heading,\nthe rising centre caption, and the bodies' labels on the wheel.\n\n``options.style.show.watermark`` controls faint branding: the centre\nlogo, or a wordmark below the zodiac on a rising-sign chart.\n``options.style.show.canvas_background`` defaults to true. Set it to false\nto keep the wheel painted and its surroundings transparent in SVG or PNG.\n\n``saturn_return`` reads ``options.cycle`` from 1 through 3, defaulting to\nthe first return. ``options.custom_bodies`` accepts up to eight Keplerian\nbodies with the custom-body endpoint's orbital fields. They join the first\nring at its actual chart moment. A composite uses the midpoint of both\nplacements. Rising-sign charts accept no body selection or custom bodies.",
+        "description": "Draw a chart of any kind as one wheel, in a style, as SVG or PNG.\n\n``type`` names the kind. Each is cast by the technique of its own\nendpoint, so the wheel shows what that endpoint answers. A wheel of two\ncharts draws the second on a ring of its own around the first one's\nhouses, with the chords between them. ``options`` takes the drawing's\nsettings of render/svg and render/png, ``style`` among them, and the\nmoment the kind is drawn for. An option the kind or the image does not\nread is refused.\n\nEvery heading names the drawn frame's Ascendant sign and degree.\n``options.lang`` selects ``en`` (the default) or ``tr`` for the heading,\nthe rising centre caption, and the bodies' labels on the wheel.\n\n``options.style.show.watermark`` controls faint branding: the centre\nlogo, or a wordmark below the zodiac on a rising-sign chart.\n``options.style.show.canvas_background`` defaults to true. Set it to false\nto keep the wheel painted and its surroundings transparent in SVG or PNG.\nEvery setting of ``options.style``, each colour, ring, size, line and\ndrawn part, is listed and described in the ``ChartStyle`` schema. The\nChart Designer's copied API request writes a design in it.\n\n``saturn_return`` reads ``options.cycle`` from 1 through 3, defaulting to\nthe first return. ``options.custom_bodies`` accepts up to eight Keplerian\nbodies with the custom-body endpoint's orbital fields. They join the first\nring at its actual chart moment. A composite uses the midpoint of both\nplacements. Rising-sign charts accept no body selection or custom bodies.",
         "operationId": "render_chart",
         "requestBody": {
           "content": {
@@ -3576,6 +3576,17 @@
           "orb": {
             "type": "number",
             "title": "Orb"
+          },
+          "approximate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approximate"
           }
         },
         "type": "object",
@@ -3989,11 +4000,7 @@
             ]
           },
           "options": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/JsonValue"
-            },
-            "type": "object",
-            "title": "Options"
+            "$ref": "#/components/schemas/ChartRenderOptions"
           }
         },
         "additionalProperties": false,
@@ -4910,8 +4917,8 @@
         "description": "The osculating elements of a Keplerian orbit, as a request sends them.\n\nThe native builder makes the final check, that the orbit type agrees\nwith the sign of the semi-major axis."
       },
       "LanguageCode": {
-        "type": "string",
-        "pattern": "^(tr|en)$"
+        "pattern": "^(tr|en)$",
+        "type": "string"
       },
       "Latitude": {
         "type": "number",
@@ -5381,6 +5388,31 @@
                 "type": "null"
               }
             ]
+          },
+          "moon_day_signs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moon Day Signs"
+          },
+          "moon_change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moon Change"
           }
         },
         "type": "object",
@@ -6838,13 +6870,13 @@
         "description": "A request for a technique that reads one chart."
       },
       "Theme": {
-        "type": "string",
+        "description": "A palette: the page's colour scheme, and the one a wheel is drawn in to match it.",
         "enum": [
           "light",
           "dark"
         ],
         "title": "Theme",
-        "description": "A palette: the page's colour scheme, and the one a wheel is drawn in to match it."
+        "type": "string"
       },
       "TimeZoneInput": {
         "anyOf": [
@@ -6985,6 +7017,1153 @@
         ],
         "title": "WallTimeKind",
         "description": "How often a zone's clocks showed a wall time on its date."
+      },
+      "Age": {
+        "$ref": "#/components/schemas/Real",
+        "minimum": 0,
+        "maximum": 150
+      },
+      "Aspect": {
+        "description": "An aspect of the engine's table, under the name the site publishes it by, in the order of its angle.\n\nThe engine spells the semi-sextile and the semi-square as one word. A value is the site's spelling, the\nname the answers carry and the key of the aspect's catalog texts, so it\nstays stable. The quintile is the engine's but no published table lists it.",
+        "enum": [
+          "Conjunction",
+          "Semi-Sextile",
+          "Semi-Square",
+          "Sextile",
+          "Quintile",
+          "Square",
+          "Trine",
+          "Sesquiquadrate",
+          "Quincunx",
+          "Opposition"
+        ],
+        "title": "Aspect",
+        "type": "string"
+      },
+      "AspectLineStyle": {
+        "additionalProperties": false,
+        "description": "One aspect's lines.",
+        "properties": {
+          "color": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Their colour, in place of the aspect's own."
+          },
+          "width": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleMultiple"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Their width as a multiple of the engine's own, in place of every line's."
+          },
+          "show": {
+            "default": true,
+            "description": "Whether they are drawn. Set false, the wheel leaves this aspect's lines out and draws the others.",
+            "title": "Show",
+            "type": "boolean"
+          }
+        },
+        "title": "AspectLineStyle",
+        "type": "object"
+      },
+      "Ayanamsa": {
+        "description": "The ayanamsa a sidereal chart is computed in.\n\nA value is what a request names, so it stays stable.",
+        "enum": [
+          "true_citra",
+          "lahiri",
+          "raman",
+          "kp",
+          "fagan"
+        ],
+        "title": "Ayanamsa",
+        "type": "string"
+      },
+      "Categories": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "ChartRenderOptions": {
+        "additionalProperties": false,
+        "description": "A chart of any kind drawn as a wheel, and the moment it is drawn for.\n\nThe drawing's settings are the SVG's and the PNG's: the theme, the style,\nthe byline, the heading's title, and the size, a scale for an SVG and a\nresolution or a width for a PNG. The moment belongs to the kind of chart: a transit's day and clock time at the\nbirth's place, a progression's or a direction's day or age, a solar\nreturn's year, and the day a lunar return is looked for from. A chart of\none moment may be drawn in the\nsidereal or the draconic zodiac. The drawing refuses an option its kind\nor its image does not read, and an ayanamsa a wheel not sidereal does not read.",
+        "properties": {
+          "wanted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListedNames"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The exact bodies, or None to choose by the other options."
+          },
+          "exclude": {
+            "$ref": "#/components/schemas/ListedNames",
+            "description": "Bodies to leave out."
+          },
+          "add": {
+            "$ref": "#/components/schemas/ListedNames",
+            "description": "Bodies to add."
+          },
+          "categories": {
+            "$ref": "#/components/schemas/Categories",
+            "description": "The extended categories to hold in place of the default set.",
+            "maxItems": 160
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme",
+            "default": "light",
+            "description": "The wheel's theme."
+          },
+          "style": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChartStyle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "What the wheel changes over its theme, or None for the site's own look."
+          },
+          "label": {
+            "$ref": "#/components/schemas/OutputText",
+            "default": "",
+            "description": "The wheel's author, printed after the byline's words, such as ``by`` in English."
+          },
+          "title": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The heading's first line, or None for the kind's own."
+          },
+          "lang": {
+            "$ref": "#/components/schemas/LanguageCode",
+            "default": "en",
+            "description": "Language of the heading and rising centre caption, English by default."
+          },
+          "scale": {
+            "$ref": "#/components/schemas/SvgScale",
+            "default": 1.0,
+            "description": "An SVG's size, as a multiple of its radius."
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/PngResolution",
+            "default": 96,
+            "description": "A PNG's dots per inch."
+          },
+          "width": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PngWidth"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A PNG's width in pixels, or None for the drawing's own."
+          },
+          "date": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptionDate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The day, sent as ``date``: a transit's, a progression's or a direction's, or the day a lunar return is looked for from."
+          },
+          "time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClockTime"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A transit's clock time at the birth's place, ``HH:MM``, or None for ``12:00``."
+          },
+          "age": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Age"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A progression's or a direction's age, in years."
+          },
+          "year": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Year"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A solar return's year, or None for the current one."
+          },
+          "custom_bodies": {
+            "description": "User-defined Keplerian bodies placed on the first ring.",
+            "items": {
+              "$ref": "#/components/schemas/CustomBodySiteRequest"
+            },
+            "maxItems": 8,
+            "title": "Custom Bodies",
+            "type": "array"
+          },
+          "cycle": {
+            "$ref": "#/components/schemas/Whole",
+            "default": 1,
+            "description": "Which Saturn return after birth, from one through three.",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "zodiac": {
+            "$ref": "#/components/schemas/Zodiac",
+            "default": "tropical",
+            "description": "The zodiac the wheel counts its signs in, tropical by default."
+          },
+          "ayanamsa": {
+            "$ref": "#/components/schemas/Ayanamsa",
+            "default": "true_citra",
+            "description": "A sidereal wheel's ayanamsa, ``true_citra`` by default."
+          }
+        },
+        "title": "ChartRenderOptions",
+        "type": "object"
+      },
+      "ChartStyle": {
+        "additionalProperties": false,
+        "description": "A wheel's style over its theme.\n\nA style starts from a preset and draws its own settings over it. The\npreset's settings depend on the theme, so a style is written out for one\ntheme before the studio draws it.",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/ChartStyleVersion",
+            "default": 1,
+            "description": "The version the style is written to."
+          },
+          "preset": {
+            "$ref": "#/components/schemas/ChartStylePreset",
+            "default": "classic",
+            "description": "The look the style starts from, the site's own unless it names another."
+          },
+          "colors": {
+            "$ref": "#/components/schemas/ChartStyleColors",
+            "description": "The colours it names over the theme."
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/ChartStyleGeometry",
+            "description": "Where the rings fall."
+          },
+          "sizes": {
+            "$ref": "#/components/schemas/ChartStyleSizes",
+            "description": "The symbols' and the lettering's sizes."
+          },
+          "lines": {
+            "$ref": "#/components/schemas/ChartStyleLines",
+            "description": "The lines' width, and each aspect's colour and width."
+          },
+          "show": {
+            "$ref": "#/components/schemas/ChartStyleShow",
+            "description": "The parts drawn."
+          }
+        },
+        "title": "ChartStyle",
+        "type": "object"
+      },
+      "ChartStyleColors": {
+        "additionalProperties": false,
+        "description": "The colours a style names over its theme.",
+        "properties": {
+          "background": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFill"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The ground behind the wheel. ``none`` draws none."
+          },
+          "zodiac_fill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFill"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Every sector of the zodiac band, in place of each element's tint. ``none`` leaves them open."
+          },
+          "zodiac_outline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The zodiac band's outline."
+          },
+          "sign_dividers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The lines between the signs."
+          },
+          "sign_symbols": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The twelve zodiac symbols, in place of each element's colour."
+          },
+          "inner_fill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFill"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The ground inside the zodiac band and inside the aspect circle. ``none`` leaves it open."
+          },
+          "inner_outline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The circle at the zodiac band's inner edge."
+          },
+          "ticks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The five-degree marks."
+          },
+          "minor_ticks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The one-degree marks between them."
+          },
+          "house_lines": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The house cusps."
+          },
+          "axis_lines": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The four angles' cusps."
+          },
+          "house_ring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The ring the houses end at."
+          },
+          "house_numbers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The house numbers."
+          },
+          "angle_labels": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "ASC, DSC, MC and IC."
+          },
+          "aspect_circle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The aspect circle's outline."
+          },
+          "retrograde": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The retrograde mark."
+          },
+          "bodies": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Every body, in place of each body's own colour, drawn as given."
+          },
+          "outer_bodies": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A second chart's bodies, overriding ``bodies`` on that ring only. Its true positions use outlined markers."
+          },
+          "title": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The title above the wheel."
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The line under the title."
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The summary line."
+          },
+          "byline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The signature."
+          },
+          "ground": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The page the wheel is laid on. Named, it keeps each body's symbol and degree legible, at WCAG 2's 4.5 to 1 for text, against the inner fill, or the background where that is ``none``, or this page where both are. A body's own colour that reads at less is darkened or lightened just enough, and one colour named for ``bodies`` is kept as given."
+          },
+          "highlight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFill"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The fill of the sign a chart points out, as the rising sign's chart does the sign rising. ``none`` leaves it open."
+          }
+        },
+        "title": "ChartStyleColors",
+        "type": "object"
+      },
+      "ChartStyleGeometry": {
+        "additionalProperties": false,
+        "description": "Where the wheel's rings fall, as fractions of its radius.\n\nFrom the outside in, the rings keep their order: the zodiac band's inner\nedge with its degree marks below it, the ring a second chart stands on\nwhen the wheel draws two charts, the house ring, the ring the bodies\nstand on, and the aspect circle. A wheel of two charts draws its houses,\nits first ring and its aspect circle nearer the middle unless the style\nnames them.",
+        "properties": {
+          "zodiac_inner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFraction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The zodiac band's inner edge. The degree marks keep their distance below it."
+          },
+          "outer_bodies": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFraction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The ring a second chart's symbols stand on: the transits, a partner's chart, or a progressed or directed figure. A wheel of one chart does not draw it."
+          },
+          "house_ring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFraction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The ring the houses end at."
+          },
+          "bodies": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFraction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The ring the bodies' symbols stand on."
+          },
+          "aspect_circle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFraction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The circle the aspect lines are drawn in."
+          }
+        },
+        "title": "ChartStyleGeometry",
+        "type": "object"
+      },
+      "ChartStyleLines": {
+        "additionalProperties": false,
+        "description": "The lines' width, and each aspect's colour and width.",
+        "properties": {
+          "width": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleMultiple"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Every line's width, as a multiple of the engine's own."
+          },
+          "aspects": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AspectLineStyle"
+            },
+            "description": "Each aspect's lines, by the aspect's published name.",
+            "propertyNames": {
+              "$ref": "#/components/schemas/Aspect"
+            },
+            "title": "Aspects",
+            "type": "object"
+          }
+        },
+        "title": "ChartStyleLines",
+        "type": "object"
+      },
+      "ChartStylePreset": {
+        "description": "A look a wheel's style starts from, its own settings drawn over it.\n\nThe owner chose the classic, the minimal and the ink looks on 2026-10-27,\nand the same day the editorial and the premium looks for the API alone.\nThe site's own charts never draw those two. The chart designer, which\nsets the API's look, previews them as the API draws them.",
+        "enum": [
+          "classic",
+          "minimal",
+          "ink",
+          "editorial",
+          "premium"
+        ],
+        "title": "ChartStylePreset",
+        "type": "string"
+      },
+      "ChartStyleShow": {
+        "additionalProperties": false,
+        "description": "The parts of the wheel drawn. Each is drawn unless it is set false, and is named as the engine names the part.\n\nThe dot at a body's true place is no part of this list. It is the one\nmark that says where the body is, so it is always drawn.",
+        "properties": {
+          "ticks": {
+            "default": true,
+            "description": "The degree marks.",
+            "title": "Ticks",
+            "type": "boolean"
+          },
+          "degrees": {
+            "default": true,
+            "description": "The degree beside each body, on the side towards the wheel's middle.",
+            "title": "Degrees",
+            "type": "boolean"
+          },
+          "names": {
+            "default": true,
+            "description": "The name under each body.",
+            "title": "Names",
+            "type": "boolean"
+          },
+          "house_numbers": {
+            "default": true,
+            "description": "The house numbers.",
+            "title": "House Numbers",
+            "type": "boolean"
+          },
+          "aspects": {
+            "default": true,
+            "description": "The aspect lines.",
+            "title": "Aspects",
+            "type": "boolean"
+          },
+          "angle_labels": {
+            "default": true,
+            "description": "ASC, DSC, MC, IC and, for a chart cast at a known time, the Vertex, each with its degree. A body for one of them keeps its dot alone while they are drawn.",
+            "title": "Angle Labels",
+            "type": "boolean"
+          },
+          "retrograde": {
+            "default": true,
+            "description": "The retrograde mark beside a body.",
+            "title": "Retrograde",
+            "type": "boolean"
+          },
+          "connectors": {
+            "default": true,
+            "description": "The line from a moved symbol back to its body's dot.",
+            "title": "Connectors",
+            "type": "boolean"
+          },
+          "watermark": {
+            "default": true,
+            "description": "The faint brand mark and name behind the aspect lines.",
+            "title": "Watermark",
+            "type": "boolean"
+          },
+          "canvas_background": {
+            "default": true,
+            "description": "Paint the rectangular surroundings too. False keeps only the circular wheel's ground.",
+            "title": "Canvas Background",
+            "type": "boolean"
+          },
+          "cusp_degrees": {
+            "default": true,
+            "description": "The degree at each house cusp no angle's name carries, in grey at the cusp's outer end.",
+            "title": "Cusp Degrees",
+            "type": "boolean"
+          }
+        },
+        "title": "ChartStyleShow",
+        "type": "object"
+      },
+      "ChartStyleSizes": {
+        "additionalProperties": false,
+        "description": "The symbols' and the lettering's sizes, as multiples of the engine's own.",
+        "properties": {
+          "sign_symbols": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleMultiple"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The zodiac symbols."
+          },
+          "body_symbols": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleMultiple"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The bodies' symbols, and their retrograde marks with them."
+          },
+          "degrees": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleMultiple"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The name and degree under each body."
+          },
+          "house_numbers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleMultiple"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The house numbers."
+          },
+          "angle_labels": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleMultiple"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "ASC, DSC, MC and IC."
+          }
+        },
+        "title": "ChartStyleSizes",
+        "type": "object"
+      },
+      "ChartStyleVersion": {
+        "description": "A version of a wheel's style. A request names the one it is written to, so a later version can change a setting's meaning without changing what an earlier request draws.",
+        "enum": [
+          1
+        ],
+        "title": "ChartStyleVersion",
+        "type": "integer"
+      },
+      "CustomBodySiteRequest": {
+        "additionalProperties": false,
+        "description": "A custom body the natal page saves, its elements beside its name.",
+        "properties": {
+          "e": {
+            "description": "The eccentricity, at least ``0.0``.",
+            "minimum": 0.0,
+            "title": "E",
+            "type": "number"
+          },
+          "a": {
+            "description": "The semi-major axis in astronomical units, never zero.",
+            "title": "A",
+            "type": "number"
+          },
+          "incl": {
+            "description": "The inclination in degrees, ``0.0`` to ``INCLINATION_MAX``. Also read as ``i`` or ``inclination``.",
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "Incl",
+            "type": "number"
+          },
+          "node": {
+            "description": "The longitude of the ascending node in degrees. Also read as ``Omega`` or ``om``.",
+            "title": "Node",
+            "type": "number"
+          },
+          "peri": {
+            "description": "The argument of periapsis in degrees. Also read as ``w`` or ``omega``.",
+            "title": "Peri",
+            "type": "number"
+          },
+          "M0": {
+            "description": "The mean anomaly at the epoch in degrees, published as ``M0`` and also read as ``m0``, ``M``, or ``mean_anomaly``.",
+            "title": "M0",
+            "type": "number"
+          },
+          "epoch": {
+            "description": "The elements' epoch as a Julian Day in Terrestrial Time. Also read as ``epoch_jd``.",
+            "title": "Epoch",
+            "type": "number"
+          },
+          "name": {
+            "description": "The body's name, the key it is saved under.",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "heliocentric": {
+            "default": false,
+            "description": "Whether to report its heliocentric position.",
+            "title": "Heliocentric",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "e",
+          "a",
+          "incl",
+          "node",
+          "peri",
+          "M0",
+          "epoch",
+          "name"
+        ],
+        "title": "CustomBodySiteRequest",
+        "type": "object"
+      },
+      "ListedNames": {
+        "$ref": "#/components/schemas/Names",
+        "maxItems": 160
+      },
+      "Names": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "OptionDate": {
+        "format": "date",
+        "type": "string"
+      },
+      "OutputText": {
+        "maxLength": 200,
+        "type": "string"
+      },
+      "PngOptions": {
+        "additionalProperties": false,
+        "description": "A rendered PNG wheel.",
+        "properties": {
+          "wanted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListedNames"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The exact bodies, or None to choose by the other options."
+          },
+          "exclude": {
+            "$ref": "#/components/schemas/ListedNames",
+            "description": "Bodies to leave out."
+          },
+          "add": {
+            "$ref": "#/components/schemas/ListedNames",
+            "description": "Bodies to add."
+          },
+          "categories": {
+            "$ref": "#/components/schemas/Categories",
+            "description": "The extended categories to hold in place of the default set.",
+            "maxItems": 160
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme",
+            "default": "light",
+            "description": "The wheel's theme."
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/PngResolution",
+            "default": 96,
+            "description": "The dots per inch. The drawing's own size is ``96``."
+          },
+          "width": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PngWidth"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The image's width in pixels, or None for the drawing's own."
+          },
+          "style": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChartStyle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "What the wheel changes over its theme, or None for the site's own look."
+          }
+        },
+        "title": "PngOptions",
+        "type": "object"
+      },
+      "PngResolution": {
+        "$ref": "#/components/schemas/Whole",
+        "minimum": 36,
+        "maximum": 600
+      },
+      "PngWidth": {
+        "$ref": "#/components/schemas/Whole",
+        "minimum": 128,
+        "maximum": 4000
+      },
+      "Real": {
+        "type": "number"
+      },
+      "StyleColor": {
+        "type": "string"
+      },
+      "StyleFill": {
+        "type": "string"
+      },
+      "StyleFraction": {
+        "$ref": "#/components/schemas/Real",
+        "exclusiveMinimum": 0.0,
+        "exclusiveMaximum": 1.0
+      },
+      "StyleMultiple": {
+        "$ref": "#/components/schemas/Real",
+        "exclusiveMinimum": 0.0,
+        "maximum": 4.0
+      },
+      "SvgOptions": {
+        "additionalProperties": false,
+        "description": "A rendered SVG wheel.",
+        "properties": {
+          "wanted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListedNames"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The exact bodies, or None to choose by the other options."
+          },
+          "exclude": {
+            "$ref": "#/components/schemas/ListedNames",
+            "description": "Bodies to leave out."
+          },
+          "add": {
+            "$ref": "#/components/schemas/ListedNames",
+            "description": "Bodies to add."
+          },
+          "categories": {
+            "$ref": "#/components/schemas/Categories",
+            "description": "The extended categories to hold in place of the default set.",
+            "maxItems": 160
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme",
+            "default": "light",
+            "description": "The wheel's theme."
+          },
+          "scale": {
+            "$ref": "#/components/schemas/SvgScale",
+            "default": 1.0,
+            "description": "The wheel's size as a multiple of its radius."
+          },
+          "label": {
+            "$ref": "#/components/schemas/OutputText",
+            "default": "",
+            "description": "The text printed as the wheel's author."
+          },
+          "interactive": {
+            "default": false,
+            "description": "Whether to wrap the wheel in the interactive document.",
+            "title": "Interactive",
+            "type": "boolean"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChartStyle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "What the wheel changes over its theme, or None for the site's own look."
+          }
+        },
+        "title": "SvgOptions",
+        "type": "object"
+      },
+      "SvgScale": {
+        "$ref": "#/components/schemas/Real",
+        "minimum": 0.25,
+        "maximum": 4.0
+      },
+      "Whole": {
+        "type": "integer"
+      },
+      "Year": {
+        "$ref": "#/components/schemas/Whole",
+        "minimum": 1,
+        "maximum": 2999
+      },
+      "Zodiac": {
+        "description": "The zodiac a wheel counts its signs in. A value is the name a request gives it.",
+        "enum": [
+          "tropical",
+          "sidereal",
+          "draconic"
+        ],
+        "title": "Zodiac",
+        "type": "string"
+      },
+      "RenderSvgRequest": {
+        "properties": {
+          "birth": {
+            "$ref": "#/components/schemas/BirthPayload"
+          },
+          "options": {
+            "$ref": "#/components/schemas/SvgOptions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "birth"
+        ],
+        "title": "RenderSvgRequest",
+        "description": "A request for an SVG, PNG, PDF, or CSV rendering of one chart."
+      },
+      "RenderPngRequest": {
+        "properties": {
+          "birth": {
+            "$ref": "#/components/schemas/BirthPayload"
+          },
+          "options": {
+            "$ref": "#/components/schemas/PngOptions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "birth"
+        ],
+        "title": "RenderPngRequest",
+        "description": "A request for an SVG, PNG, PDF, or CSV rendering of one chart."
       }
     },
     "securitySchemes": {

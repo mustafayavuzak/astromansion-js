@@ -91,7 +91,10 @@ export function isAspectRow(value: JsonValue | undefined): value is AspectRow {
     typeof value["a"] === "string" &&
     typeof value["b"] === "string" &&
     typeof value["aspect"] === "string" &&
-    typeof value["orb"] === "number"
+    typeof value["orb"] === "number" &&
+    (value["approximate"] === undefined ||
+      typeof value["approximate"] === "boolean" ||
+      value["approximate"] === null)
   );
 }
 
@@ -714,7 +717,16 @@ export function isNatalResponse(
       value["wheel"] === null) &&
     (value["birth_clock"] === undefined ||
       isBirthClockNote(value["birth_clock"]) ||
-      value["birth_clock"] === null)
+      value["birth_clock"] === null) &&
+    (value["moon_day_signs"] === undefined ||
+      isJsonArrayOf(
+        value["moon_day_signs"],
+        (item0) => typeof item0 === "string",
+      ) ||
+      value["moon_day_signs"] === null) &&
+    (value["moon_change"] === undefined ||
+      typeof value["moon_change"] === "string" ||
+      value["moon_change"] === null)
   );
 }
 

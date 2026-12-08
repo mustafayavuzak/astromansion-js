@@ -13,6 +13,9 @@ export type AcgMapRequest = Readonly<{
 }>;
 
 // @public
+export type Age = Real;
+
+// @public
 export function agePoint(...args: Parameters<AstroMansion["agePoint"]>): ReturnType<AstroMansion["agePoint"]>;
 
 // @public
@@ -22,11 +25,22 @@ export function almanac(...args: Parameters<AstroMansion["almanac"]>): ReturnTyp
 export function antiscia(...args: Parameters<AstroMansion["antiscia"]>): ReturnType<AstroMansion["antiscia"]>;
 
 // @public
+export type Aspect = "Conjunction" | "Semi-Sextile" | "Semi-Square" | "Sextile" | "Quintile" | "Square" | "Trine" | "Sesquiquadrate" | "Quincunx" | "Opposition";
+
+// @public
+export type AspectLineStyle = Readonly<{
+    color?: StyleColor | null;
+    width?: StyleMultiple | null;
+    show?: boolean;
+}>;
+
+// @public
 export type AspectRow = Readonly<{
     a: string;
     b: string;
     aspect: string;
     orb: number;
+    approximate?: boolean | null;
 }>;
 
 // @public
@@ -77,6 +91,9 @@ export interface AstroMansionErrorInit {
 export class AuthenticationError extends AstroMansionError {
     readonly name: string;
 }
+
+// @public
+export type Ayanamsa = "true_citra" | "lahiri" | "raman" | "kp" | "fagan";
 
 // @public
 export function batch(...args: Parameters<AstroMansion["batch"]>): ReturnType<AstroMansion["batch"]>;
@@ -177,6 +194,9 @@ export type CallKeywords = Readonly<{
 export type CatalogProgress = (done: number, left: number, rows: Readonly<Record<string, readonly JsonValue[]>>) => void;
 
 // @public
+export type Categories = readonly string[];
+
+// @public
 export function chart(...args: Parameters<AstroMansion["chart"]>): ReturnType<AstroMansion["chart"]>;
 
 // @public
@@ -205,12 +225,36 @@ export type ChartOptions = Readonly<{
 }>;
 
 // @public
+export type ChartRenderOptions = Readonly<{
+    wanted?: ListedNames | null;
+    exclude?: ListedNames;
+    add?: ListedNames;
+    categories?: Categories;
+    theme?: Theme;
+    style?: ChartStyle | null;
+    label?: OutputText;
+    title?: OutputText | null;
+    lang?: LanguageCode;
+    scale?: SvgScale;
+    resolution?: PngResolution;
+    width?: PngWidth | null;
+    date?: OptionDate | null;
+    time?: ClockTime | null;
+    age?: Age | null;
+    year?: Year | null;
+    custom_bodies?: readonly CustomBodySiteRequest[];
+    cycle?: Whole;
+    zodiac?: Zodiac;
+    ayanamsa?: Ayanamsa;
+}>;
+
+// @public
 export type ChartRenderRequest = Readonly<{
     type: ChartKind;
     format?: ChartImage;
     birth: BirthPayload;
     partner?: BirthPayload | null;
-    options?: Readonly<Record<string, JsonValue>>;
+    options?: ChartRenderOptions;
 }>;
 
 // @public
@@ -218,6 +262,90 @@ export type ChartRequest = Readonly<{
     birth: BirthPayload;
     options?: ChartOptions;
 }>;
+
+// @public
+export type ChartStyle = Readonly<{
+    version?: ChartStyleVersion;
+    preset?: ChartStylePreset;
+    colors?: ChartStyleColors;
+    geometry?: ChartStyleGeometry;
+    sizes?: ChartStyleSizes;
+    lines?: ChartStyleLines;
+    show?: ChartStyleShow;
+}>;
+
+// @public
+export type ChartStyleColors = Readonly<{
+    background?: StyleFill | null;
+    zodiac_fill?: StyleFill | null;
+    zodiac_outline?: StyleColor | null;
+    sign_dividers?: StyleColor | null;
+    sign_symbols?: StyleColor | null;
+    inner_fill?: StyleFill | null;
+    inner_outline?: StyleColor | null;
+    ticks?: StyleColor | null;
+    minor_ticks?: StyleColor | null;
+    house_lines?: StyleColor | null;
+    axis_lines?: StyleColor | null;
+    house_ring?: StyleColor | null;
+    house_numbers?: StyleColor | null;
+    angle_labels?: StyleColor | null;
+    aspect_circle?: StyleColor | null;
+    retrograde?: StyleColor | null;
+    bodies?: StyleColor | null;
+    outer_bodies?: StyleColor | null;
+    title?: StyleColor | null;
+    subtitle?: StyleColor | null;
+    summary?: StyleColor | null;
+    byline?: StyleColor | null;
+    ground?: StyleColor | null;
+    highlight?: StyleFill | null;
+}>;
+
+// @public
+export type ChartStyleGeometry = Readonly<{
+    zodiac_inner?: StyleFraction | null;
+    outer_bodies?: StyleFraction | null;
+    house_ring?: StyleFraction | null;
+    bodies?: StyleFraction | null;
+    aspect_circle?: StyleFraction | null;
+}>;
+
+// @public
+export type ChartStyleLines = Readonly<{
+    width?: StyleMultiple | null;
+    aspects?: Readonly<Partial<Record<Aspect, AspectLineStyle>>>;
+}>;
+
+// @public
+export type ChartStylePreset = "classic" | "minimal" | "ink" | "editorial" | "premium";
+
+// @public
+export type ChartStyleShow = Readonly<{
+    ticks?: boolean;
+    degrees?: boolean;
+    names?: boolean;
+    house_numbers?: boolean;
+    aspects?: boolean;
+    angle_labels?: boolean;
+    retrograde?: boolean;
+    connectors?: boolean;
+    watermark?: boolean;
+    canvas_background?: boolean;
+    cusp_degrees?: boolean;
+}>;
+
+// @public
+export type ChartStyleSizes = Readonly<{
+    sign_symbols?: StyleMultiple | null;
+    body_symbols?: StyleMultiple | null;
+    degrees?: StyleMultiple | null;
+    house_numbers?: StyleMultiple | null;
+    angle_labels?: StyleMultiple | null;
+}>;
+
+// @public
+export type ChartStyleVersion = 1;
 
 // @public
 export function chartWithCustomBody(...args: Parameters<AstroMansion["chartWithCustomBody"]>): ReturnType<AstroMansion["chartWithCustomBody"]>;
@@ -319,6 +447,19 @@ export type CustomBodySaveRequest = Readonly<{
 export type CustomBodySaveResponse = Readonly<{
     result: CustomBodyPlacement;
     saved: boolean;
+}>;
+
+// @public
+export type CustomBodySiteRequest = Readonly<{
+    e: number;
+    a: number;
+    incl: number;
+    node: number;
+    peri: number;
+    M0: number;
+    epoch: number;
+    name: string;
+    heliocentric?: boolean;
 }>;
 
 // @public
@@ -445,8 +586,8 @@ export abstract class EndpointMethods {
     renderAstrocartography(fields: BodyFields<AcgMapRequest> & DocumentKeywords, keywords?: CallKeywords & DocumentKeywords): Promise<Uint8Array | string>;
     renderBiwheel(birth: BirthFields, partner: BirthFields, keywords?: PairKeywords<never, Omit<BiWheelRequest, "birth" | "partner" | "options">> & DocumentKeywords): Promise<Uint8Array | string>;
     renderChart(fields: BodyFields<ChartRenderRequest> & DocumentKeywords, keywords?: CallKeywords & DocumentKeywords): Promise<Uint8Array | string>;
-    renderPng(fields: ChartFields<RenderRequest["options"]> & DocumentKeywords, keywords?: ChartKeywords<RenderRequest["options"]> & DocumentKeywords): Promise<Uint8Array | string>;
-    renderSvg(fields: ChartFields<RenderRequest["options"]> & DocumentKeywords, keywords?: ChartKeywords<RenderRequest["options"]> & DocumentKeywords): Promise<Uint8Array | string>;
+    renderPng(fields: ChartFields<RenderPngRequest["options"]> & DocumentKeywords, keywords?: ChartKeywords<RenderPngRequest["options"]> & DocumentKeywords): Promise<Uint8Array | string>;
+    renderSvg(fields: ChartFields<RenderSvgRequest["options"]> & DocumentKeywords, keywords?: ChartKeywords<RenderSvgRequest["options"]> & DocumentKeywords): Promise<Uint8Array | string>;
     abstract request(method: string, path: string, options?: RequestOptions): Promise<Result | string | Uint8Array>;
     retrogrades(params: ParamsFields<RetrogradesQuery>): Promise<Result<RetrogradesResponse>>;
     saturnReturn(fields: ChartFields<SaturnReturnRequest["options"]>, keywords?: ChartKeywords<SaturnReturnRequest["options"]>): Promise<Result<SaturnReturnResponse>>;
@@ -659,6 +800,9 @@ export type Latitude = number;
 export type LightCorrection = "NONE" | "LT" | "LT+S";
 
 // @public
+export type ListedNames = Names;
+
+// @public
 export function listJobs(...args: Parameters<AstroMansion["listJobs"]>): ReturnType<AstroMansion["listJobs"]>;
 
 // @public
@@ -780,6 +924,9 @@ export type MoonPhasesResponse = Readonly<{
 export function nakshatra(...args: Parameters<AstroMansion["nakshatra"]>): ReturnType<AstroMansion["nakshatra"]>;
 
 // @public
+export type Names = readonly string[];
+
+// @public
 export function natal(...args: Parameters<AstroMansion["natal"]>): ReturnType<AstroMansion["natal"]>;
 
 // @public
@@ -808,6 +955,8 @@ export type NatalResponse = Readonly<{
     aspects: readonly AspectRow[];
     wheel?: string | null;
     birth_clock?: BirthClockNote | null;
+    moon_day_signs?: readonly string[] | null;
+    moon_change?: string | null;
 }>;
 
 // @public
@@ -820,6 +969,12 @@ export class NotFoundError extends AstroMansionError {
 
 // @public
 export type OpenSet<Known extends string> = Known | (string & Record<never, never>);
+
+// @public
+export type OptionDate = string;
+
+// @public
+export type OutputText = string;
 
 // @public
 export type PageSize = "a4" | "letter";
@@ -896,6 +1051,24 @@ export type PlanetarySystemResponse = Readonly<{
 }>;
 
 // @public
+export type PngOptions = Readonly<{
+    wanted?: ListedNames | null;
+    exclude?: ListedNames;
+    add?: ListedNames;
+    categories?: Categories;
+    theme?: Theme;
+    resolution?: PngResolution;
+    width?: PngWidth | null;
+    style?: ChartStyle | null;
+}>;
+
+// @public
+export type PngResolution = Whole;
+
+// @public
+export type PngWidth = Whole;
+
+// @public
 export function primaryDirections(...args: Parameters<AstroMansion["primaryDirections"]>): ReturnType<AstroMansion["primaryDirections"]>;
 
 // @public
@@ -948,6 +1121,9 @@ export class RateLimitError extends AstroMansionError {
 }
 
 // @public
+export type Real = number;
+
+// @public
 export function rectification(...args: Parameters<AstroMansion["rectification"]>): ReturnType<AstroMansion["rectification"]>;
 
 // @public
@@ -963,6 +1139,12 @@ export function renderChart(...args: Parameters<AstroMansion["renderChart"]>): R
 export function renderPng(...args: Parameters<AstroMansion["renderPng"]>): ReturnType<AstroMansion["renderPng"]>;
 
 // @public
+export type RenderPngRequest = Readonly<{
+    birth: BirthPayload;
+    options?: PngOptions;
+}>;
+
+// @public
 export type RenderRequest = Readonly<{
     birth: BirthPayload;
     options?: Readonly<Record<string, JsonValue>>;
@@ -973,6 +1155,12 @@ export function renderSharecard(...args: Parameters<AstroMansion["renderSharecar
 
 // @public
 export function renderSvg(...args: Parameters<AstroMansion["renderSvg"]>): ReturnType<AstroMansion["renderSvg"]>;
+
+// @public
+export type RenderSvgRequest = Readonly<{
+    birth: BirthPayload;
+    options?: SvgOptions;
+}>;
 
 // @public
 export type ReportExportRequest = Readonly<{
@@ -1255,6 +1443,18 @@ export function solarReturn(...args: Parameters<AstroMansion["solarReturn"]>): R
 export function stations(...args: Parameters<AstroMansion["stations"]>): ReturnType<AstroMansion["stations"]>;
 
 // @public
+export type StyleColor = string;
+
+// @public
+export type StyleFill = string;
+
+// @public
+export type StyleFraction = Real;
+
+// @public
+export type StyleMultiple = Real;
+
+// @public
 export function submitBatchJob(...args: Parameters<AstroMansion["submitBatchJob"]>): ReturnType<AstroMansion["submitBatchJob"]>;
 
 // @public
@@ -1265,6 +1465,22 @@ export type SummaryRow = Readonly<{
     sign: string;
     dms: string;
 }>;
+
+// @public
+export type SvgOptions = Readonly<{
+    wanted?: ListedNames | null;
+    exclude?: ListedNames;
+    add?: ListedNames;
+    categories?: Categories;
+    theme?: Theme;
+    scale?: SvgScale;
+    label?: OutputText;
+    interactive?: boolean;
+    style?: ChartStyle | null;
+}>;
+
+// @public
+export type SvgScale = Real;
 
 // @public
 export function synastry(...args: Parameters<AstroMansion["synastry"]>): ReturnType<AstroMansion["synastry"]>;
@@ -1391,6 +1607,15 @@ export type VoidMoonResponse = Readonly<{
 
 // @public
 export type WallTimeKind = "once" | "twice" | "never";
+
+// @public
+export type Whole = number;
+
+// @public
+export type Year = Whole;
+
+// @public
+export type Zodiac = "tropical" | "sidereal" | "draconic";
 
 // @public
 export function zodiacalReleasing(...args: Parameters<AstroMansion["zodiacalReleasing"]>): ReturnType<AstroMansion["zodiacalReleasing"]>;

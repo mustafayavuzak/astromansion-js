@@ -112,6 +112,27 @@ describe("renderSchemaTypes", () => {
     expect(tuples).toContain("spans: readonly (readonly [number, number])[];");
   });
 
+  it("writes a record whose names are a closed set as a partial record keyed by the set", () => {
+    const records = typesOf({
+      Request: {
+        type: "object",
+        properties: {
+          lines: {
+            type: "object",
+            propertyNames: ref("Aspect"),
+            additionalProperties: { type: "number" },
+          },
+        },
+      },
+      Answer: { type: "object", properties: {} },
+      Aspect: { type: "string", enum: ["Trine", "Square"] },
+    });
+    expect(records).toContain('export type Aspect = "Trine" | "Square";');
+    expect(records).toContain(
+      "lines?: Readonly<Partial<Record<Aspect, number>>>;",
+    );
+  });
+
   it.each([
     ['"wheel-size"?: number;', "a name with a hyphen"],
     ['"2nd"?: string;', "a name that begins with a digit"],

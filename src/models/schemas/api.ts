@@ -42,6 +42,56 @@ export type AcgMapRequest = Readonly<{
 }>;
 
 /**
+ * The Age value, as the API's schema defines it.
+ *
+ * At least 0. At most 150.
+ */
+export type Age = Real;
+
+/**
+ * An aspect of the engine's table, under the name the site publishes it by, in the order of its angle.
+ *
+ * The engine spells the semi-sextile and the semi-square as one word. A value is the site's spelling, the
+ * name the answers carry and the key of the aspect's catalog texts, so it
+ * stays stable. The quintile is the engine's but no published table lists it.
+ */
+export type Aspect =
+  | "Conjunction"
+  | "Semi-Sextile"
+  | "Semi-Square"
+  | "Sextile"
+  | "Quintile"
+  | "Square"
+  | "Trine"
+  | "Sesquiquadrate"
+  | "Quincunx"
+  | "Opposition";
+
+/**
+ * One aspect's lines.
+ */
+export type AspectLineStyle = Readonly<{
+  /**
+   * Their colour, in place of the aspect's own.
+   *
+   * @defaultValue `null`
+   */
+  color?: StyleColor | null;
+  /**
+   * Their width as a multiple of the engine's own, in place of every line's.
+   *
+   * @defaultValue `null`
+   */
+  width?: StyleMultiple | null;
+  /**
+   * Whether they are drawn. Set false, the wheel leaves this aspect's lines out and draws the others.
+   *
+   * @defaultValue `true`
+   */
+  show?: boolean;
+}>;
+
+/**
  * One aspect of the public natal answer, between two of its planets and angles.
  */
 export type AspectRow = Readonly<{
@@ -49,7 +99,15 @@ export type AspectRow = Readonly<{
   b: string;
   aspect: string;
   orb: number;
+  approximate?: boolean | null;
 }>;
+
+/**
+ * The ayanamsa a sidereal chart is computed in.
+ *
+ * A value is what a request names, so it stays stable.
+ */
+export type Ayanamsa = "true_citra" | "lahiri" | "raman" | "kp" | "fagan";
 
 /**
  * One operation of a batch.
@@ -172,6 +230,11 @@ export type BodyRow = Readonly<{
 export type CalendarZone = "UTC";
 
 /**
+ * The Categories value, as the API's schema defines it.
+ */
+export type Categories = readonly string[];
+
+/**
  * The kind of image a drawn chart is written as.
  */
 export type ChartImage = "svg" | "png";
@@ -240,6 +303,139 @@ export type ChartOptions = Readonly<{
 }>;
 
 /**
+ * A chart of any kind drawn as a wheel, and the moment it is drawn for.
+ *
+ * The drawing's settings are the SVG's and the PNG's: the theme, the style,
+ * the byline, the heading's title, and the size, a scale for an SVG and a
+ * resolution or a width for a PNG. The moment belongs to the kind of chart: a transit's day and clock time at the
+ * birth's place, a progression's or a direction's day or age, a solar
+ * return's year, and the day a lunar return is looked for from. A chart of
+ * one moment may be drawn in the
+ * sidereal or the draconic zodiac. The drawing refuses an option its kind
+ * or its image does not read, and an ayanamsa a wheel not sidereal does not read.
+ */
+export type ChartRenderOptions = Readonly<{
+  /**
+   * The exact bodies, or None to choose by the other options.
+   *
+   * @defaultValue `null`
+   */
+  wanted?: ListedNames | null;
+  /**
+   * Bodies to leave out.
+   */
+  exclude?: ListedNames;
+  /**
+   * Bodies to add.
+   */
+  add?: ListedNames;
+  /**
+   * The extended categories to hold in place of the default set.
+   *
+   * At most 160 items.
+   */
+  categories?: Categories;
+  /**
+   * The wheel's theme.
+   *
+   * @defaultValue `"light"`
+   */
+  theme?: Theme;
+  /**
+   * What the wheel changes over its theme, or None for the site's own look.
+   *
+   * @defaultValue `null`
+   */
+  style?: ChartStyle | null;
+  /**
+   * The wheel's author, printed after the byline's words, such as `by` in English.
+   *
+   * @defaultValue `""`
+   */
+  label?: OutputText;
+  /**
+   * The heading's first line, or None for the kind's own.
+   *
+   * @defaultValue `null`
+   */
+  title?: OutputText | null;
+  /**
+   * Language of the heading and rising centre caption, English by default.
+   *
+   * @defaultValue `"en"`
+   */
+  lang?: LanguageCode;
+  /**
+   * An SVG's size, as a multiple of its radius.
+   *
+   * @defaultValue `1`
+   */
+  scale?: SvgScale;
+  /**
+   * A PNG's dots per inch.
+   *
+   * @defaultValue `96`
+   */
+  resolution?: PngResolution;
+  /**
+   * A PNG's width in pixels, or None for the drawing's own.
+   *
+   * @defaultValue `null`
+   */
+  width?: PngWidth | null;
+  /**
+   * The day, sent as `date`: a transit's, a progression's or a direction's, or the day a lunar return is looked for from.
+   *
+   * @defaultValue `null`
+   */
+  date?: OptionDate | null;
+  /**
+   * A transit's clock time at the birth's place, `HH:MM`, or None for `12:00`.
+   *
+   * @defaultValue `null`
+   */
+  time?: ClockTime | null;
+  /**
+   * A progression's or a direction's age, in years.
+   *
+   * @defaultValue `null`
+   */
+  age?: Age | null;
+  /**
+   * A solar return's year, or None for the current one.
+   *
+   * @defaultValue `null`
+   */
+  year?: Year | null;
+  /**
+   * User-defined Keplerian bodies placed on the first ring.
+   *
+   * At most 8 items.
+   */
+  custom_bodies?: readonly CustomBodySiteRequest[];
+  /**
+   * Which Saturn return after birth, from one through three.
+   *
+   * At least 1. At most 3.
+   *
+   * @defaultValue `1`
+   */
+  cycle?: Whole;
+  /**
+   * The zodiac the wheel counts its signs in, tropical by default.
+   *
+   * @defaultValue `"tropical"`
+   */
+  zodiac?: Zodiac;
+  /**
+   * A sidereal wheel's ayanamsa, `true_citra` by default.
+   *
+   * @defaultValue `"true_citra"`
+   */
+  ayanamsa?: Ayanamsa;
+}>;
+
+/**
  * A request for a chart of any kind drawn as a wheel, written as an SVG or a PNG.
  */
 export type ChartRenderRequest = Readonly<{
@@ -250,7 +446,7 @@ export type ChartRenderRequest = Readonly<{
   format?: ChartImage;
   birth: BirthPayload;
   partner?: BirthPayload | null;
-  options?: Readonly<Record<string, JsonValue>>;
+  options?: ChartRenderOptions;
 }>;
 
 /**
@@ -263,6 +459,384 @@ export type ChartRequest = Readonly<{
   birth: BirthPayload;
   options?: ChartOptions;
 }>;
+
+/**
+ * A wheel's style over its theme.
+ *
+ * A style starts from a preset and draws its own settings over it. The
+ * preset's settings depend on the theme, so a style is written out for one
+ * theme before the studio draws it.
+ */
+export type ChartStyle = Readonly<{
+  /**
+   * The version the style is written to.
+   *
+   * @defaultValue `1`
+   */
+  version?: ChartStyleVersion;
+  /**
+   * The look the style starts from, the site's own unless it names another.
+   *
+   * @defaultValue `"classic"`
+   */
+  preset?: ChartStylePreset;
+  /**
+   * The colours it names over the theme.
+   */
+  colors?: ChartStyleColors;
+  /**
+   * Where the rings fall.
+   */
+  geometry?: ChartStyleGeometry;
+  /**
+   * The symbols' and the lettering's sizes.
+   */
+  sizes?: ChartStyleSizes;
+  /**
+   * The lines' width, and each aspect's colour and width.
+   */
+  lines?: ChartStyleLines;
+  /**
+   * The parts drawn.
+   */
+  show?: ChartStyleShow;
+}>;
+
+/**
+ * The colours a style names over its theme.
+ */
+export type ChartStyleColors = Readonly<{
+  /**
+   * The ground behind the wheel. `none` draws none.
+   *
+   * @defaultValue `null`
+   */
+  background?: StyleFill | null;
+  /**
+   * Every sector of the zodiac band, in place of each element's tint. `none` leaves them open.
+   *
+   * @defaultValue `null`
+   */
+  zodiac_fill?: StyleFill | null;
+  /**
+   * The zodiac band's outline.
+   *
+   * @defaultValue `null`
+   */
+  zodiac_outline?: StyleColor | null;
+  /**
+   * The lines between the signs.
+   *
+   * @defaultValue `null`
+   */
+  sign_dividers?: StyleColor | null;
+  /**
+   * The twelve zodiac symbols, in place of each element's colour.
+   *
+   * @defaultValue `null`
+   */
+  sign_symbols?: StyleColor | null;
+  /**
+   * The ground inside the zodiac band and inside the aspect circle. `none` leaves it open.
+   *
+   * @defaultValue `null`
+   */
+  inner_fill?: StyleFill | null;
+  /**
+   * The circle at the zodiac band's inner edge.
+   *
+   * @defaultValue `null`
+   */
+  inner_outline?: StyleColor | null;
+  /**
+   * The five-degree marks.
+   *
+   * @defaultValue `null`
+   */
+  ticks?: StyleColor | null;
+  /**
+   * The one-degree marks between them.
+   *
+   * @defaultValue `null`
+   */
+  minor_ticks?: StyleColor | null;
+  /**
+   * The house cusps.
+   *
+   * @defaultValue `null`
+   */
+  house_lines?: StyleColor | null;
+  /**
+   * The four angles' cusps.
+   *
+   * @defaultValue `null`
+   */
+  axis_lines?: StyleColor | null;
+  /**
+   * The ring the houses end at.
+   *
+   * @defaultValue `null`
+   */
+  house_ring?: StyleColor | null;
+  /**
+   * The house numbers.
+   *
+   * @defaultValue `null`
+   */
+  house_numbers?: StyleColor | null;
+  /**
+   * ASC, DSC, MC and IC.
+   *
+   * @defaultValue `null`
+   */
+  angle_labels?: StyleColor | null;
+  /**
+   * The aspect circle's outline.
+   *
+   * @defaultValue `null`
+   */
+  aspect_circle?: StyleColor | null;
+  /**
+   * The retrograde mark.
+   *
+   * @defaultValue `null`
+   */
+  retrograde?: StyleColor | null;
+  /**
+   * Every body, in place of each body's own colour, drawn as given.
+   *
+   * @defaultValue `null`
+   */
+  bodies?: StyleColor | null;
+  /**
+   * A second chart's bodies, overriding `bodies` on that ring only. Its true positions use outlined markers.
+   *
+   * @defaultValue `null`
+   */
+  outer_bodies?: StyleColor | null;
+  /**
+   * The title above the wheel.
+   *
+   * @defaultValue `null`
+   */
+  title?: StyleColor | null;
+  /**
+   * The line under the title.
+   *
+   * @defaultValue `null`
+   */
+  subtitle?: StyleColor | null;
+  /**
+   * The summary line.
+   *
+   * @defaultValue `null`
+   */
+  summary?: StyleColor | null;
+  /**
+   * The signature.
+   *
+   * @defaultValue `null`
+   */
+  byline?: StyleColor | null;
+  /**
+   * The page the wheel is laid on. Named, it keeps each body's symbol and degree legible, at WCAG 2's 4.5 to 1 for text, against the inner fill, or the background where that is `none`, or this page where both are. A body's own colour that reads at less is darkened or lightened just enough, and one colour named for `bodies` is kept as given.
+   *
+   * @defaultValue `null`
+   */
+  ground?: StyleColor | null;
+  /**
+   * The fill of the sign a chart points out, as the rising sign's chart does the sign rising. `none` leaves it open.
+   *
+   * @defaultValue `null`
+   */
+  highlight?: StyleFill | null;
+}>;
+
+/**
+ * Where the wheel's rings fall, as fractions of its radius.
+ *
+ * From the outside in, the rings keep their order: the zodiac band's inner
+ * edge with its degree marks below it, the ring a second chart stands on
+ * when the wheel draws two charts, the house ring, the ring the bodies
+ * stand on, and the aspect circle. A wheel of two charts draws its houses,
+ * its first ring and its aspect circle nearer the middle unless the style
+ * names them.
+ */
+export type ChartStyleGeometry = Readonly<{
+  /**
+   * The zodiac band's inner edge. The degree marks keep their distance below it.
+   *
+   * @defaultValue `null`
+   */
+  zodiac_inner?: StyleFraction | null;
+  /**
+   * The ring a second chart's symbols stand on: the transits, a partner's chart, or a progressed or directed figure. A wheel of one chart does not draw it.
+   *
+   * @defaultValue `null`
+   */
+  outer_bodies?: StyleFraction | null;
+  /**
+   * The ring the houses end at.
+   *
+   * @defaultValue `null`
+   */
+  house_ring?: StyleFraction | null;
+  /**
+   * The ring the bodies' symbols stand on.
+   *
+   * @defaultValue `null`
+   */
+  bodies?: StyleFraction | null;
+  /**
+   * The circle the aspect lines are drawn in.
+   *
+   * @defaultValue `null`
+   */
+  aspect_circle?: StyleFraction | null;
+}>;
+
+/**
+ * The lines' width, and each aspect's colour and width.
+ */
+export type ChartStyleLines = Readonly<{
+  /**
+   * Every line's width, as a multiple of the engine's own.
+   *
+   * @defaultValue `null`
+   */
+  width?: StyleMultiple | null;
+  /**
+   * Each aspect's lines, by the aspect's published name.
+   */
+  aspects?: Readonly<Partial<Record<Aspect, AspectLineStyle>>>;
+}>;
+
+/**
+ * A look a wheel's style starts from, its own settings drawn over it.
+ *
+ * The owner chose the classic, the minimal and the ink looks on 2026-10-27,
+ * and the same day the editorial and the premium looks for the API alone.
+ * The site's own charts never draw those two. The chart designer, which
+ * sets the API's look, previews them as the API draws them.
+ */
+export type ChartStylePreset =
+  "classic" | "minimal" | "ink" | "editorial" | "premium";
+
+/**
+ * The parts of the wheel drawn. Each is drawn unless it is set false, and is named as the engine names the part.
+ *
+ * The dot at a body's true place is no part of this list. It is the one
+ * mark that says where the body is, so it is always drawn.
+ */
+export type ChartStyleShow = Readonly<{
+  /**
+   * The degree marks.
+   *
+   * @defaultValue `true`
+   */
+  ticks?: boolean;
+  /**
+   * The degree beside each body, on the side towards the wheel's middle.
+   *
+   * @defaultValue `true`
+   */
+  degrees?: boolean;
+  /**
+   * The name under each body.
+   *
+   * @defaultValue `true`
+   */
+  names?: boolean;
+  /**
+   * The house numbers.
+   *
+   * @defaultValue `true`
+   */
+  house_numbers?: boolean;
+  /**
+   * The aspect lines.
+   *
+   * @defaultValue `true`
+   */
+  aspects?: boolean;
+  /**
+   * ASC, DSC, MC, IC and, for a chart cast at a known time, the Vertex, each with its degree. A body for one of them keeps its dot alone while they are drawn.
+   *
+   * @defaultValue `true`
+   */
+  angle_labels?: boolean;
+  /**
+   * The retrograde mark beside a body.
+   *
+   * @defaultValue `true`
+   */
+  retrograde?: boolean;
+  /**
+   * The line from a moved symbol back to its body's dot.
+   *
+   * @defaultValue `true`
+   */
+  connectors?: boolean;
+  /**
+   * The faint brand mark and name behind the aspect lines.
+   *
+   * @defaultValue `true`
+   */
+  watermark?: boolean;
+  /**
+   * Paint the rectangular surroundings too. False keeps only the circular wheel's ground.
+   *
+   * @defaultValue `true`
+   */
+  canvas_background?: boolean;
+  /**
+   * The degree at each house cusp no angle's name carries, in grey at the cusp's outer end.
+   *
+   * @defaultValue `true`
+   */
+  cusp_degrees?: boolean;
+}>;
+
+/**
+ * The symbols' and the lettering's sizes, as multiples of the engine's own.
+ */
+export type ChartStyleSizes = Readonly<{
+  /**
+   * The zodiac symbols.
+   *
+   * @defaultValue `null`
+   */
+  sign_symbols?: StyleMultiple | null;
+  /**
+   * The bodies' symbols, and their retrograde marks with them.
+   *
+   * @defaultValue `null`
+   */
+  body_symbols?: StyleMultiple | null;
+  /**
+   * The name and degree under each body.
+   *
+   * @defaultValue `null`
+   */
+  degrees?: StyleMultiple | null;
+  /**
+   * The house numbers.
+   *
+   * @defaultValue `null`
+   */
+  house_numbers?: StyleMultiple | null;
+  /**
+   * ASC, DSC, MC and IC.
+   *
+   * @defaultValue `null`
+   */
+  angle_labels?: StyleMultiple | null;
+}>;
+
+/**
+ * A version of a wheel's style. A request names the one it is written to, so a later version can change a setting's meaning without changing what an earlier request draws.
+ */
+export type ChartStyleVersion = 1;
 
 /**
  * The ClockTime value, as the API's schema defines it.
@@ -374,6 +948,56 @@ export type CustomBodySaveRequest = Readonly<{
 export type CustomBodySaveResponse = Readonly<{
   result: CustomBodyPlacement;
   saved: boolean;
+}>;
+
+/**
+ * A custom body the natal page saves, its elements beside its name.
+ */
+export type CustomBodySiteRequest = Readonly<{
+  /**
+   * The eccentricity, at least `0.0`.
+   *
+   * At least 0.
+   */
+  e: number;
+  /**
+   * The semi-major axis in astronomical units, never zero.
+   */
+  a: number;
+  /**
+   * The inclination in degrees, `0.0` to `INCLINATION_MAX`. Also read as `i` or `inclination`.
+   *
+   * At least 0. At most 180.
+   */
+  incl: number;
+  /**
+   * The longitude of the ascending node in degrees. Also read as `Omega` or `om`.
+   */
+  node: number;
+  /**
+   * The argument of periapsis in degrees. Also read as `w` or `omega`.
+   */
+  peri: number;
+  /**
+   * The mean anomaly at the epoch in degrees, published as `M0` and also read as `m0`, `M`, or `mean_anomaly`.
+   */
+  M0: number;
+  /**
+   * The elements' epoch as a Julian Day in Terrestrial Time. Also read as `epoch_jd`.
+   */
+  epoch: number;
+  /**
+   * The body's name, the key it is saved under.
+   *
+   * At least 1 character long. At most 60 characters long.
+   */
+  name: string;
+  /**
+   * Whether to report its heliocentric position.
+   *
+   * @defaultValue `false`
+   */
+  heliocentric?: boolean;
 }>;
 
 /**
@@ -616,6 +1240,13 @@ export type Latitude = number;
 export type LightCorrection = "NONE" | "LT" | "LT+S";
 
 /**
+ * The ListedNames value, as the API's schema defines it.
+ *
+ * At most 160 items.
+ */
+export type ListedNames = Names;
+
+/**
  * The Longitude value, as the API's schema defines it.
  *
  * At least -180. At most 180.
@@ -774,6 +1405,11 @@ export type MoonPhasesResponse = Readonly<{
 }>;
 
 /**
+ * The Names value, as the API's schema defines it.
+ */
+export type Names = readonly string[];
+
+/**
  * How the public natal answer is drawn, and which planets it keeps.
  *
  * `title` heads the wheel in place of the natal chart heading, as a chart
@@ -850,7 +1486,23 @@ export type NatalResponse = Readonly<{
   aspects: readonly AspectRow[];
   wheel?: string | null;
   birth_clock?: BirthClockNote | null;
+  moon_day_signs?: readonly string[] | null;
+  moon_change?: string | null;
 }>;
+
+/**
+ * The OptionDate value, as the API's schema defines it.
+ *
+ * Written in the date format.
+ */
+export type OptionDate = string;
+
+/**
+ * The OutputText value, as the API's schema defines it.
+ *
+ * At most 200 characters long.
+ */
+export type OutputText = string;
 
 /**
  * The paper a report is laid out on.
@@ -942,6 +1594,70 @@ export type PlanetarySystemResponse = Readonly<{
 }>;
 
 /**
+ * A rendered PNG wheel.
+ */
+export type PngOptions = Readonly<{
+  /**
+   * The exact bodies, or None to choose by the other options.
+   *
+   * @defaultValue `null`
+   */
+  wanted?: ListedNames | null;
+  /**
+   * Bodies to leave out.
+   */
+  exclude?: ListedNames;
+  /**
+   * Bodies to add.
+   */
+  add?: ListedNames;
+  /**
+   * The extended categories to hold in place of the default set.
+   *
+   * At most 160 items.
+   */
+  categories?: Categories;
+  /**
+   * The wheel's theme.
+   *
+   * @defaultValue `"light"`
+   */
+  theme?: Theme;
+  /**
+   * The dots per inch. The drawing's own size is `96`.
+   *
+   * @defaultValue `96`
+   */
+  resolution?: PngResolution;
+  /**
+   * The image's width in pixels, or None for the drawing's own.
+   *
+   * @defaultValue `null`
+   */
+  width?: PngWidth | null;
+  /**
+   * What the wheel changes over its theme, or None for the site's own look.
+   *
+   * @defaultValue `null`
+   */
+  style?: ChartStyle | null;
+}>;
+
+/**
+ * The PngResolution value, as the API's schema defines it.
+ *
+ * At least 36. At most 600.
+ */
+export type PngResolution = Whole;
+
+/**
+ * The PngWidth value, as the API's schema defines it.
+ *
+ * At least 128. At most 4000.
+ */
+export type PngWidth = Whole;
+
+/**
  * The natal circle the satellites' orbital phases are carried onto.
  */
 export type ProjectedFrame = Readonly<{
@@ -990,11 +1706,32 @@ export type QueryRequest = Readonly<{
 }>;
 
 /**
+ * The Real value, as the API's schema defines it.
+ */
+export type Real = number;
+
+/**
+ * A request for an SVG, PNG, PDF, or CSV rendering of one chart.
+ */
+export type RenderPngRequest = Readonly<{
+  birth: BirthPayload;
+  options?: PngOptions;
+}>;
+
+/**
  * A request for an SVG, PNG, PDF, or CSV rendering of one chart.
  */
 export type RenderRequest = Readonly<{
   birth: BirthPayload;
   options?: Readonly<Record<string, JsonValue>>;
+}>;
+
+/**
+ * A request for an SVG, PNG, PDF, or CSV rendering of one chart.
+ */
+export type RenderSvgRequest = Readonly<{
+  birth: BirthPayload;
+  options?: SvgOptions;
 }>;
 
 /**
@@ -1385,12 +2122,99 @@ export type SignResponse = Readonly<{
 }>;
 
 /**
+ * The StyleColor value, as the API's schema defines it.
+ */
+export type StyleColor = string;
+
+/**
+ * The StyleFill value, as the API's schema defines it.
+ */
+export type StyleFill = string;
+
+/**
+ * The StyleFraction value, as the API's schema defines it.
+ *
+ * Greater than 0. Less than 1.
+ */
+export type StyleFraction = Real;
+
+/**
+ * The StyleMultiple value, as the API's schema defines it.
+ *
+ * Greater than 0. At most 4.
+ */
+export type StyleMultiple = Real;
+
+/**
  * One of the chart's leading points in the public natal answer.
  */
 export type SummaryRow = Readonly<{
   sign: string;
   dms: string;
 }>;
+
+/**
+ * A rendered SVG wheel.
+ */
+export type SvgOptions = Readonly<{
+  /**
+   * The exact bodies, or None to choose by the other options.
+   *
+   * @defaultValue `null`
+   */
+  wanted?: ListedNames | null;
+  /**
+   * Bodies to leave out.
+   */
+  exclude?: ListedNames;
+  /**
+   * Bodies to add.
+   */
+  add?: ListedNames;
+  /**
+   * The extended categories to hold in place of the default set.
+   *
+   * At most 160 items.
+   */
+  categories?: Categories;
+  /**
+   * The wheel's theme.
+   *
+   * @defaultValue `"light"`
+   */
+  theme?: Theme;
+  /**
+   * The wheel's size as a multiple of its radius.
+   *
+   * @defaultValue `1`
+   */
+  scale?: SvgScale;
+  /**
+   * The text printed as the wheel's author.
+   *
+   * @defaultValue `""`
+   */
+  label?: OutputText;
+  /**
+   * Whether to wrap the wheel in the interactive document.
+   *
+   * @defaultValue `false`
+   */
+  interactive?: boolean;
+  /**
+   * What the wheel changes over its theme, or None for the site's own look.
+   *
+   * @defaultValue `null`
+   */
+  style?: ChartStyle | null;
+}>;
+
+/**
+ * The SvgScale value, as the API's schema defines it.
+ *
+ * At least 0.25. At most 4.
+ */
+export type SvgScale = Real;
 
 /**
  * The satellite kernel an answer was read from.
@@ -1526,3 +2350,20 @@ export type VoidMoonResponse = Readonly<{
  * How often a zone's clocks showed a wall time on its date.
  */
 export type WallTimeKind = "once" | "twice" | "never";
+
+/**
+ * The Whole value, as the API's schema defines it.
+ */
+export type Whole = number;
+
+/**
+ * The Year value, as the API's schema defines it.
+ *
+ * At least 1. At most 2999.
+ */
+export type Year = Whole;
+
+/**
+ * The zodiac a wheel counts its signs in. A value is the name a request gives it.
+ */
+export type Zodiac = "tropical" | "sidereal" | "draconic";

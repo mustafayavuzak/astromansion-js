@@ -155,6 +155,23 @@ describe("readOpenApi", () => {
     ).toEqual(["number", "string"]);
   });
 
+  it("reads the schema every member's name of an object matches", () => {
+    const document = readOpenApi(
+      snapshot(
+        {},
+        {
+          Lines: {
+            type: "object",
+            propertyNames: { $ref: "#/components/schemas/Aspect" },
+            additionalProperties: { type: "number" },
+          },
+          Aspect: { type: "string", enum: ["Trine", "Square"] },
+        },
+      ),
+    );
+    expect(document.components.get("Lines")?.propertyNames?.ref).toBe("Aspect");
+  });
+
   it("passes over an extension member", () => {
     const document = readOpenApi(
       snapshot({}, { Theme: { type: "string", "x-origin": "settings" } }),
