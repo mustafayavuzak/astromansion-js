@@ -24,6 +24,25 @@
 import type { JsonValue, OpenSet } from "../records/json.ts";
 
 /**
+ * The colours a map names over its theme's tones. A colour left out keeps the theme's.
+ */
+export type AcgMapColors = Readonly<{
+  paper?: StyleColor | null;
+  sea?: StyleColor | null;
+  land?: StyleColor | null;
+  borders?: StyleColor | null;
+  grid?: StyleColor | null;
+  equator?: StyleColor | null;
+  birth?: StyleColor | null;
+  key?: StyleColor | null;
+  names?: StyleColor | null;
+  /**
+   * At most 20 entries.
+   */
+  bodies?: Readonly<Record<string, StyleColor>>;
+}>;
+
+/**
  * A request for a rendered astrocartography map, drawn as the site's page draws it.
  */
 export type AcgMapRequest = Readonly<{
@@ -39,6 +58,74 @@ export type AcgMapRequest = Readonly<{
    * @defaultValue `"svg"`
    */
   format?: ChartImage;
+  style?: AcgMapStyle | null;
+  /**
+   * At most 10 items.
+   */
+  bodies?: readonly SavedBodyName[];
+}>;
+
+/**
+ * The parts a map draws. Each is drawn unless turned off.
+ */
+export type AcgMapShow = Readonly<{
+  /**
+   * @defaultValue `true`
+   */
+  grid?: boolean;
+  /**
+   * @defaultValue `true`
+   */
+  grid_names?: boolean;
+  /**
+   * @defaultValue `true`
+   */
+  names?: boolean;
+  /**
+   * @defaultValue `true`
+   */
+  birth?: boolean;
+  /**
+   * @defaultValue `true`
+   */
+  key?: boolean;
+  /**
+   * @defaultValue `true`
+   */
+  dashes?: boolean;
+  /**
+   * @defaultValue `true`
+   */
+  canvas_background?: boolean;
+  /**
+   * @defaultValue `false`
+   */
+  watermark?: boolean;
+}>;
+
+/**
+ * A map's sizes, as multiples of the page's own. A size left out is the page's.
+ */
+export type AcgMapSizes = Readonly<{
+  lines?: StyleMultiple | null;
+  names?: StyleMultiple | null;
+}>;
+
+/**
+ * What an astrocartography map changes over its theme.
+ */
+export type AcgMapStyle = Readonly<{
+  /**
+   * @defaultValue `"light"`
+   */
+  theme?: Theme;
+  colors?: AcgMapColors;
+  show?: AcgMapShow;
+  sizes?: AcgMapSizes;
+  /**
+   * At least 1 item. At most 4 items.
+   */
+  angles?: readonly AxisLabel[];
 }>;
 
 /**
@@ -101,6 +188,11 @@ export type AspectRow = Readonly<{
   orb: number;
   approximate?: boolean | null;
 }>;
+
+/**
+ * The short name an answer gives a chart axis.
+ */
+export type AxisLabel = "ASC" | "DSC" | "MC" | "IC";
 
 /**
  * The ayanamsa a sidereal chart is computed in.
@@ -372,13 +464,13 @@ export type ChartRenderOptions = Readonly<{
    */
   scale?: SvgScale;
   /**
-   * A PNG's dots per inch.
+   * A PNG's dots per inch, `192` unless the request names one. The drawing's own size is `96`.
    *
-   * @defaultValue `96`
+   * @defaultValue `192`
    */
   resolution?: PngResolution;
   /**
-   * A PNG's width in pixels, or None for the drawing's own.
+   * A PNG's width in pixels, or None for the width the resolution gives.
    *
    * @defaultValue `null`
    */
@@ -760,11 +852,23 @@ export type ChartStyleShow = Readonly<{
    */
   aspects?: boolean;
   /**
-   * ASC, DSC, MC, IC and, for a chart cast at a known time, the Vertex, each with its degree. A body for one of them keeps its dot alone while they are drawn.
+   * ASC, DSC, MC and IC, each with its degree. A body for one of them keeps its dot alone while they are drawn. Left out, the Vertex's and the Part of Fortune's names go with them.
    *
    * @defaultValue `true`
    */
   angle_labels?: boolean;
+  /**
+   * The Vertex's name and degree beside the angles, for a chart cast at a known time.
+   *
+   * @defaultValue `true`
+   */
+  vertex?: boolean;
+  /**
+   * The Part of Fortune's name and degree beside the angles, for a chart cast at a known time.
+   *
+   * @defaultValue `true`
+   */
+  fortune?: boolean;
   /**
    * The retrograde mark beside a body.
    *
@@ -1624,13 +1728,13 @@ export type PngOptions = Readonly<{
    */
   theme?: Theme;
   /**
-   * The dots per inch. The drawing's own size is `96`.
+   * The dots per inch, `192` unless the request names one. The drawing's own size is `96`.
    *
-   * @defaultValue `96`
+   * @defaultValue `192`
    */
   resolution?: PngResolution;
   /**
-   * The image's width in pixels, or None for the drawing's own.
+   * The image's width in pixels, or None for the width the resolution gives.
    *
    * @defaultValue `null`
    */
@@ -2027,6 +2131,13 @@ export type SaturnReturnResponse = Readonly<{
   timezone?: OpenSet<CalendarZone>;
   returns: readonly SaturnReturnEvent[];
 }>;
+
+/**
+ * The SavedBodyName value, as the API's schema defines it.
+ *
+ * At least 1 character long. At most 100 characters long.
+ */
+export type SavedBodyName = string;
 
 /**
  * A saved custom body as its owner reads it back and the engine recomputes it.

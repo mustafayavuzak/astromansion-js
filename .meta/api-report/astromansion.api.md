@@ -5,11 +5,54 @@
 ```ts
 
 // @public
+export type AcgMapColors = Readonly<{
+    paper?: StyleColor | null;
+    sea?: StyleColor | null;
+    land?: StyleColor | null;
+    borders?: StyleColor | null;
+    grid?: StyleColor | null;
+    equator?: StyleColor | null;
+    birth?: StyleColor | null;
+    key?: StyleColor | null;
+    names?: StyleColor | null;
+    bodies?: Readonly<Record<string, StyleColor>>;
+}>;
+
+// @public
 export type AcgMapRequest = Readonly<{
     birth: BirthPayload;
     place?: string;
     lang?: LanguageCode | null;
     format?: ChartImage;
+    style?: AcgMapStyle | null;
+    bodies?: readonly SavedBodyName[];
+}>;
+
+// @public
+export type AcgMapShow = Readonly<{
+    grid?: boolean;
+    grid_names?: boolean;
+    names?: boolean;
+    birth?: boolean;
+    key?: boolean;
+    dashes?: boolean;
+    canvas_background?: boolean;
+    watermark?: boolean;
+}>;
+
+// @public
+export type AcgMapSizes = Readonly<{
+    lines?: StyleMultiple | null;
+    names?: StyleMultiple | null;
+}>;
+
+// @public
+export type AcgMapStyle = Readonly<{
+    theme?: Theme;
+    colors?: AcgMapColors;
+    show?: AcgMapShow;
+    sizes?: AcgMapSizes;
+    angles?: readonly AxisLabel[];
 }>;
 
 // @public
@@ -91,6 +134,9 @@ export interface AstroMansionErrorInit {
 export class AuthenticationError extends AstroMansionError {
     readonly name: string;
 }
+
+// @public
+export type AxisLabel = "ASC" | "DSC" | "MC" | "IC";
 
 // @public
 export type Ayanamsa = "true_citra" | "lahiri" | "raman" | "kp" | "fagan";
@@ -328,6 +374,8 @@ export type ChartStyleShow = Readonly<{
     house_numbers?: boolean;
     aspects?: boolean;
     angle_labels?: boolean;
+    vertex?: boolean;
+    fortune?: boolean;
     retrograde?: boolean;
     connectors?: boolean;
     watermark?: boolean;
@@ -1360,6 +1408,9 @@ export type SaturnReturnResponse = Readonly<{
 
 // @public
 export function saveCustomBody(...args: Parameters<AstroMansion["saveCustomBody"]>): ReturnType<AstroMansion["saveCustomBody"]>;
+
+// @public
+export type SavedBodyName = string;
 
 // @public
 export type SavedCustomBody = Readonly<{

@@ -1789,6 +1789,21 @@ export abstract class EndpointMethods {
    *
    * Render an astrocartography map as the site's page draws it, as one self-contained SVG or as a PNG.
    *
+   * A `style` changes the map over its theme: `theme` light or dark,
+   * `colors` (`paper`, `sea`, `land`, `borders`, `grid`,
+   * `equator`, `birth`, `key`, `names`, and `bodies` by a body's
+   * name), `show` (`grid`, `grid_names`, `names`, `birth`, `key`,
+   * `dashes`, `canvas_background`), `sizes` (`lines` and `names` as
+   * multiples), and `angles`, the axes the lines are drawn at. Without one
+   * the map is the page's own look.
+   *
+   * `bodies` adds bodies beside the ten planets, by name, as the site's
+   * page adds them: Chiron, the North Node and Lilith with a plan that has
+   * the extended bodies, and any body of the catalogue the map draws with
+   * the full catalogue. A body above the plan is refused with
+   * `upgrade_required`. A body whose place cannot be relied on at the birth
+   * draws no line.
+   *
    * @param fields - The request body, as {@link AcgMapRequest} describes it, sent as given. signal may stand beside its fields. output, the path to write the document to, is allowed among them.
    * @param keywords - signal, and output for a document, when they come apart from the body.
    * @returns The document's bytes, sent as image/svg+xml or image/png, or the path it was written to when output is given.

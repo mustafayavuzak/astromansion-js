@@ -62,6 +62,14 @@ describe("limitLines", () => {
       ["At most 120 characters long."],
     ],
     [
+      "an object's entries, one in the singular",
+      [
+        { keyword: "minProperties", json: "1" },
+        { keyword: "maxProperties", json: "20" },
+      ],
+      ["At least 1 entry. At most 20 entries."],
+    ],
+    [
       "a pattern",
       [{ keyword: "pattern", json: '"^(tr|en)$"' }],
       ["Matches the pattern `^(tr|en)$`."],

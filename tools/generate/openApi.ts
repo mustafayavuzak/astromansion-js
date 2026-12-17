@@ -106,6 +106,8 @@ export const LIMIT_KEYWORDS = Object.freeze([
   "maxLength",
   "minItems",
   "maxItems",
+  "minProperties",
+  "maxProperties",
   "pattern",
   "format",
   "default",

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.1.0-alpha.13
+
+- `ChartStyleShow` gains `vertex` and `fortune`, both `true` by default. On
+  a chart cast at a known time the wheel names the Vertex and the Part of
+  Fortune beside the angles, each with its degree, and a style can leave
+  either out alone. `angle_labels` switches ASC, DSC, MC and IC, and with
+  it off the two names go too.
+
+- A wheel whose bodies the request does not choose draws Chiron and leaves
+  out the Mean Node, which stood a degree or two beside the True Node. The
+  data, the tables and the CSV keep the Mean Node. `sign` answers Chiron on
+  every plan.
+
+- `renderPng`, and `renderChart` with a PNG, draw at 192 dots per inch
+  unless the request names a `resolution`, twice the drawing's own size.
+  `width` still sets the size in pixels.
+
+- `renderAstrocartography` takes a `style` (`AcgMapStyle`, with
+  `AcgMapColors`, `AcgMapShow`, `AcgMapSizes` and the `AxisLabel` axes the
+  lines are drawn at) and `bodies`, at most 10 added beside the ten
+  planets under the plan's rule.
+
+- The generator reads `minProperties` and `maxProperties`, which limit
+  how many entries an object holds, and writes them in the member's doc
+  comment, as `colors.bodies` holds at most 20.
+
 ## 0.1.0-alpha.12
 
 - `renderChart`, `renderSvg` and `renderPng` type their `options`, which

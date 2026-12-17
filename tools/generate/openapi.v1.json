@@ -2907,7 +2907,7 @@
           "output"
         ],
         "summary": "Astrocartography map, as the site draws it",
-        "description": "Render an astrocartography map as the site's page draws it, as one self-contained SVG or as a PNG.",
+        "description": "Render an astrocartography map as the site's page draws it, as one self-contained SVG or as a PNG.\n\nA ``style`` changes the map over its theme: ``theme`` light or dark,\n``colors`` (``paper``, ``sea``, ``land``, ``borders``, ``grid``,\n``equator``, ``birth``, ``key``, ``names``, and ``bodies`` by a body's\nname), ``show`` (``grid``, ``grid_names``, ``names``, ``birth``, ``key``,\n``dashes``, ``canvas_background``), ``sizes`` (``lines`` and ``names`` as\nmultiples), and ``angles``, the axes the lines are drawn at. Without one\nthe map is the page's own look.\n\n``bodies`` adds bodies beside the ten planets, by name, as the site's\npage adds them: Chiron, the North Node and Lilith with a plan that has\nthe extended bodies, and any body of the catalogue the map draws with\nthe full catalogue. A body above the plan is refused with\n``upgrade_required``. A body whose place cannot be relied on at the birth\ndraws no line.",
         "operationId": "render_astrocartography",
         "requestBody": {
           "content": {
@@ -3525,6 +3525,112 @@
   },
   "components": {
     "schemas": {
+      "AcgMapColors": {
+        "properties": {
+          "paper": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sea": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "land": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "borders": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "equator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "birth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "names": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bodies": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StyleColor"
+            },
+            "type": "object",
+            "maxProperties": 20,
+            "title": "Bodies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AcgMapColors",
+        "description": "The colours a map names over its theme's tones. A colour left out keeps the theme's."
+      },
       "AcgMapRequest": {
         "properties": {
           "birth": {
@@ -3549,6 +3655,24 @@
           "format": {
             "$ref": "#/components/schemas/ChartImage",
             "default": "svg"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcgMapStyle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bodies": {
+            "items": {
+              "$ref": "#/components/schemas/SavedBodyName"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Bodies"
           }
         },
         "additionalProperties": false,
@@ -3558,6 +3682,112 @@
         ],
         "title": "AcgMapRequest",
         "description": "A request for a rendered astrocartography map, drawn as the site's page draws it."
+      },
+      "AcgMapShow": {
+        "properties": {
+          "grid": {
+            "type": "boolean",
+            "title": "Grid",
+            "default": true
+          },
+          "grid_names": {
+            "type": "boolean",
+            "title": "Grid Names",
+            "default": true
+          },
+          "names": {
+            "type": "boolean",
+            "title": "Names",
+            "default": true
+          },
+          "birth": {
+            "type": "boolean",
+            "title": "Birth",
+            "default": true
+          },
+          "key": {
+            "type": "boolean",
+            "title": "Key",
+            "default": true
+          },
+          "dashes": {
+            "type": "boolean",
+            "title": "Dashes",
+            "default": true
+          },
+          "canvas_background": {
+            "type": "boolean",
+            "title": "Canvas Background",
+            "default": true
+          },
+          "watermark": {
+            "type": "boolean",
+            "title": "Watermark",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AcgMapShow",
+        "description": "The parts a map draws. Each is drawn unless turned off."
+      },
+      "AcgMapSizes": {
+        "properties": {
+          "lines": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleMultiple"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "names": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleMultiple"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AcgMapSizes",
+        "description": "A map's sizes, as multiples of the page's own. A size left out is the page's."
+      },
+      "AcgMapStyle": {
+        "properties": {
+          "theme": {
+            "$ref": "#/components/schemas/Theme",
+            "default": "light"
+          },
+          "colors": {
+            "$ref": "#/components/schemas/AcgMapColors"
+          },
+          "show": {
+            "$ref": "#/components/schemas/AcgMapShow"
+          },
+          "sizes": {
+            "$ref": "#/components/schemas/AcgMapSizes"
+          },
+          "angles": {
+            "items": {
+              "$ref": "#/components/schemas/AxisLabel"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Angles"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AcgMapStyle",
+        "description": "What an astrocartography map changes over its theme."
       },
       "AspectRow": {
         "properties": {
@@ -3598,6 +3828,17 @@
         ],
         "title": "AspectRow",
         "description": "One aspect of the public natal answer, between two of its planets and angles."
+      },
+      "AxisLabel": {
+        "type": "string",
+        "enum": [
+          "ASC",
+          "DSC",
+          "MC",
+          "IC"
+        ],
+        "title": "AxisLabel",
+        "description": "The short name an answer gives a chart axis."
       },
       "BatchItem": {
         "properties": {
@@ -5738,6 +5979,9 @@
         "title": "QueryRequest",
         "description": "One MansionSQL query."
       },
+      "Real": {
+        "type": "number"
+      },
       "RenderRequest": {
         "properties": {
           "birth": {
@@ -6413,6 +6657,11 @@
         "title": "SaturnReturnResponse",
         "description": "The Saturn returns of one birth."
       },
+      "SavedBodyName": {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+      },
       "SavedCustomBody": {
         "properties": {
           "name": {
@@ -6617,6 +6866,14 @@
         ],
         "title": "SignResponse",
         "description": "One body's sign at a birth, and the signs it held through the birth's local day."
+      },
+      "StyleColor": {
+        "type": "string"
+      },
+      "StyleMultiple": {
+        "$ref": "#/components/schemas/Real",
+        "exclusiveMinimum": 0.0,
+        "maximum": 4.0
       },
       "SummaryRow": {
         "properties": {
@@ -7171,8 +7428,8 @@
           },
           "resolution": {
             "$ref": "#/components/schemas/PngResolution",
-            "default": 96,
-            "description": "A PNG's dots per inch."
+            "default": 192,
+            "description": "A PNG's dots per inch, ``192`` unless the request names one. The drawing's own size is ``96``."
           },
           "width": {
             "anyOf": [
@@ -7184,7 +7441,7 @@
               }
             ],
             "default": null,
-            "description": "A PNG's width in pixels, or None for the drawing's own."
+            "description": "A PNG's width in pixels, or None for the width the resolution gives."
           },
           "date": {
             "anyOf": [
@@ -7745,8 +8002,20 @@
           },
           "angle_labels": {
             "default": true,
-            "description": "ASC, DSC, MC, IC and, for a chart cast at a known time, the Vertex, each with its degree. A body for one of them keeps its dot alone while they are drawn.",
+            "description": "ASC, DSC, MC and IC, each with its degree. A body for one of them keeps its dot alone while they are drawn. Left out, the Vertex's and the Part of Fortune's names go with them.",
             "title": "Angle Labels",
+            "type": "boolean"
+          },
+          "vertex": {
+            "default": true,
+            "description": "The Vertex's name and degree beside the angles, for a chart cast at a known time.",
+            "title": "Vertex",
+            "type": "boolean"
+          },
+          "fortune": {
+            "default": true,
+            "description": "The Part of Fortune's name and degree beside the angles, for a chart cast at a known time.",
+            "title": "Fortune",
             "type": "boolean"
           },
           "retrograde": {
@@ -7982,8 +8251,8 @@
           },
           "resolution": {
             "$ref": "#/components/schemas/PngResolution",
-            "default": 96,
-            "description": "The dots per inch. The drawing's own size is ``96``."
+            "default": 192,
+            "description": "The dots per inch, ``192`` unless the request names one. The drawing's own size is ``96``."
           },
           "width": {
             "anyOf": [
@@ -7995,7 +8264,7 @@
               }
             ],
             "default": null,
-            "description": "The image's width in pixels, or None for the drawing's own."
+            "description": "The image's width in pixels, or None for the width the resolution gives."
           },
           "style": {
             "anyOf": [
@@ -8023,12 +8292,6 @@
         "minimum": 128,
         "maximum": 4000
       },
-      "Real": {
-        "type": "number"
-      },
-      "StyleColor": {
-        "type": "string"
-      },
       "StyleFill": {
         "type": "string"
       },
@@ -8036,11 +8299,6 @@
         "$ref": "#/components/schemas/Real",
         "exclusiveMinimum": 0.0,
         "exclusiveMaximum": 1.0
-      },
-      "StyleMultiple": {
-        "$ref": "#/components/schemas/Real",
-        "exclusiveMinimum": 0.0,
-        "maximum": 4.0
       },
       "SvgOptions": {
         "additionalProperties": false,

@@ -112,7 +112,7 @@ export function docLines(text: string): readonly string[] {
  * Turn a value's limits into the lines of a comment.
  *
  * @param limits - The limits, in the order the schema keywords are listed.
- * @returns One line of sentences for the bounds, the length, the item count, the pattern, and the format, then the default as a TSDoc tag after an empty line. Empty when there are no limits.
+ * @returns One line of sentences for the bounds, the length, the item count, the entry count, the pattern, and the format, then the default as a TSDoc tag after an empty line. Empty when there are no limits.
  *
  * @example
  * ```ts
@@ -151,6 +151,12 @@ export function limitLines(limits: readonly SchemaLimit[]): readonly string[] {
       case "maxItems":
         sentences.push(`At most ${counted(limit.json, "item")}.`);
         break;
+      case "minProperties":
+        sentences.push(`At least ${counted(limit.json, "entry", "entries")}.`);
+        break;
+      case "maxProperties":
+        sentences.push(`At most ${counted(limit.json, "entry", "entries")}.`);
+        break;
       case "pattern":
         sentences.push(`Matches the pattern ${codeSpan(textOf(limit.json))}.`);
         break;
@@ -175,16 +181,18 @@ export function limitLines(limits: readonly SchemaLimit[]): readonly string[] {
  *
  * @param json - The count as JSON text.
  * @param noun - The noun in the singular.
+ * @param plural - The noun in the plural, its singular with an s unless named.
  * @returns The count and the noun, in the plural unless the count is one.
  *
  * @example
  * ```ts
- * counted("1", "item");    // "1 item"
- * counted("20", "item");   // "20 items"
+ * counted("1", "item");                // "1 item"
+ * counted("20", "item");               // "20 items"
+ * counted("20", "entry", "entries");   // "20 entries"
  * ```
  */
-function counted(json: string, noun: string): string {
-  return json === "1" ? `${json} ${noun}` : `${json} ${noun}s`;
+function counted(json: string, noun: string, plural = `${noun}s`): string {
+  return json === "1" ? `${json} ${noun}` : `${json} ${plural}`;
 }
 
 /**

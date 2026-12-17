@@ -686,7 +686,7 @@ const ALL = Object.freeze([
     method: "POST",
     path: "/v1/render/astrocartography",
     kind: "birth_extra",
-    fields: ["birth", "place", "lang", "format"],
+    fields: ["birth", "place", "lang", "format", "style", "bodies"],
     binary: true,
     enveloped: undefined,
     summary: "Astrocartography map, as the site draws it",
