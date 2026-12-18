@@ -398,7 +398,7 @@ export type ChartOptions = Readonly<{
  * A chart of any kind drawn as a wheel, and the moment it is drawn for.
  *
  * The drawing's settings are the SVG's and the PNG's: the theme, the style,
- * the byline, the heading's title, and the size, a scale for an SVG and a
+ * the byline, the heading's title and the line naming whose chart it is, and the size, a scale for an SVG and a
  * resolution or a width for a PNG. The moment belongs to the kind of chart: a transit's day and clock time at the
  * birth's place, a progression's or a direction's day or age, a solar
  * return's year, and the day a lunar return is looked for from. A chart of
@@ -451,6 +451,12 @@ export type ChartRenderOptions = Readonly<{
    * @defaultValue `null`
    */
   title?: OutputText | null;
+  /**
+   * The line under the title that names whose chart it is, such as a person's name and birthplace, in place of the Ascendant's line, or None. Transits, solar, lunar and Saturn returns, progressions and solar arcs read it.
+   *
+   * @defaultValue `null`
+   */
+  subject?: OutputText | null;
   /**
    * Language of the heading and rising centre caption, English by default.
    *
@@ -812,13 +818,16 @@ export type ChartStyleLines = Readonly<{
  * sets the API's look, previews them as the API draws them.
  */
 export type ChartStylePreset =
-  "classic" | "minimal" | "ink" | "editorial" | "premium";
+  "classic" | "minimal" | "ink" | "editorial" | "premium" | "professional";
 
 /**
- * The parts of the wheel drawn. Each is drawn unless it is set false, and is named as the engine names the part.
+ * The parts of the wheel drawn, each named as the engine names the part.
  *
- * The dot at a body's true place is no part of this list. It is the one
- * mark that says where the body is, so it is always drawn.
+ * Each is drawn unless it is set false, but for `aspect_glyphs`,
+ * `axis_badges`, `stacked_degrees` and `outer_ring_outside`, added
+ * later and drawn only when set true, so a wheel no one asked for them on
+ * stays as it was. The dot at a body's true place is no part of this list.
+ * It is the one mark that says where the body is, so it is always drawn.
  */
 export type ChartStyleShow = Readonly<{
   /**
@@ -833,6 +842,12 @@ export type ChartStyleShow = Readonly<{
    * @defaultValue `true`
    */
   degrees?: boolean;
+  /**
+   * Each body's degree as a column from its symbol towards the wheel's middle, its whole degree, its sign's symbol and its minute, in place of the degree beside it. A wheel of two charts stacks the first chart's alone, since the second ring's band has no room for a column. Off unless set true, and nothing while the degrees are left out.
+   *
+   * @defaultValue `false`
+   */
+  stacked_degrees?: boolean;
   /**
    * The name under each body.
    *
@@ -852,6 +867,18 @@ export type ChartStyleShow = Readonly<{
    */
   aspects?: boolean;
   /**
+   * Each major aspect's symbol on its line: the sextile, the square, the trine and the opposition, on a disc of the wheel's ground. A line too short to carry one, or with no place free of another symbol, goes without. Off unless set true.
+   *
+   * @defaultValue `false`
+   */
+  aspect_glyphs?: boolean;
+  /**
+   * Each angle's line running on across the signs' band to a badge outside it that names the angle, a synastry's second person's ASC2 and MC2 too. The wheel is drawn a little smaller to leave them room, and a badge that would meet another is left out. None on a chart without a known time. Off unless set true.
+   *
+   * @defaultValue `false`
+   */
+  axis_badges?: boolean;
+  /**
    * ASC, DSC, MC and IC, each with its degree. A body for one of them keeps its dot alone while they are drawn. Left out, the Vertex's and the Part of Fortune's names go with them.
    *
    * @defaultValue `true`
@@ -869,6 +896,18 @@ export type ChartStyleShow = Readonly<{
    * @defaultValue `true`
    */
   fortune?: boolean;
+  /**
+   * On a synastry, the second person's Ascendant and Midheaven, ASC2 and MC2, beside the first person's angles, which are then numbered 1, for a second birth with a known time.
+   *
+   * @defaultValue `true`
+   */
+  outer_angles?: boolean;
+  /**
+   * On a wheel of two charts, such as a synastry or the transits, the second chart's bodies in a band of their own outside the signs, their dots just outside the signs' band, the first chart drawn inside as a wheel of one. Off unless set true, and nothing on a wheel of one chart.
+   *
+   * @defaultValue `false`
+   */
+  outer_ring_outside?: boolean;
   /**
    * The retrograde mark beside a body.
    *

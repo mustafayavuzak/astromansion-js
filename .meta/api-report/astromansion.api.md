@@ -280,6 +280,7 @@ export type ChartRenderOptions = Readonly<{
     style?: ChartStyle | null;
     label?: OutputText;
     title?: OutputText | null;
+    subject?: OutputText | null;
     lang?: LanguageCode;
     scale?: SvgScale;
     resolution?: PngResolution;
@@ -364,18 +365,23 @@ export type ChartStyleLines = Readonly<{
 }>;
 
 // @public
-export type ChartStylePreset = "classic" | "minimal" | "ink" | "editorial" | "premium";
+export type ChartStylePreset = "classic" | "minimal" | "ink" | "editorial" | "premium" | "professional";
 
 // @public
 export type ChartStyleShow = Readonly<{
     ticks?: boolean;
     degrees?: boolean;
+    stacked_degrees?: boolean;
     names?: boolean;
     house_numbers?: boolean;
     aspects?: boolean;
+    aspect_glyphs?: boolean;
+    axis_badges?: boolean;
     angle_labels?: boolean;
     vertex?: boolean;
     fortune?: boolean;
+    outer_angles?: boolean;
+    outer_ring_outside?: boolean;
     retrograde?: boolean;
     connectors?: boolean;
     watermark?: boolean;

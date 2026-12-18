@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.0-alpha.14
+
+- `ChartStyleShow` gains `outer_angles`, `true` by default. A synastry
+  wheel numbers the first person's angles ASC1, DSC1, MC1 and IC1, and
+  draws the second person's Ascendant and Midheaven as ASC2 and MC2 beside
+  them when the second birth has a known time. A style can leave the
+  second person's two out alone. The heading writes one numbered line for
+  each person, with the Sun and, at a known time, the Ascendant.
+
+- `ChartRenderOptions` gains `subject`, the line under the title that names
+  whose chart it is, such as a person's name and birthplace, in place of
+  the Ascendant's line. Transits, the solar, lunar and Saturn returns,
+  progressions and solar arcs read it. Other kinds keep their own line.
+
+- `ChartStyleShow` gains four parts drawn only when set `true`, so a wheel
+  that names none of them draws as before. `aspect_glyphs` puts each major
+  aspect's symbol on its line. `axis_badges` runs each angle's line across
+  the signs to a badge outside that names it, a synastry's ASC2 and MC2
+  too. `stacked_degrees` writes each body's degree as a column of its
+  degree, its sign and its minute. `outer_ring_outside` gives the second
+  chart of a synastry or transits wheel its own band outside the signs.
+
+- `ChartStylePreset` gains `professional`.
+
 ## 0.1.0-alpha.13
 
 - `ChartStyleShow` gains `vertex` and `fortune`, both `true` by default. On
