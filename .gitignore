@@ -3,3 +3,10 @@ dist/
 coverage/
 *.tgz
 TRANSFER.md
+
+# Environments and credentials. An API key committed once is public even after
+# it is deleted, so the whole family is refused rather than named file by file.
+.env
+.env.*
+!.env.example
+.npmrc
